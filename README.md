@@ -17,7 +17,7 @@ choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
 | Player 1 | WASD | Space or left Shift | E |
 | Player 2 | Arrows | Right Shift or `/` | Enter |
 | Gamepad | Left stick | A or RB | X or B |
-| Touch | Thumb joystick, anywhere on screen | Tap a second finger | Rinse button |
+| Touch | Thumb joystick anywhere, or drag (choose in the menu) | Tap a second finger | Rinse button |
 
 Guns fire themselves. P pauses, M mutes.
 

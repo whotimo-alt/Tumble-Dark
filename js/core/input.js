@@ -4,7 +4,7 @@
   const down = new Set();
   const pressed = new Set();
   const mouse = { x: 0, y: 0, active: false, dash: false, rinse: false };
-  const touch = { id: null, x: 0, y: 0, mx: 0, my: 0, dash: false, rinse: false };   // x, y: middle of the joystick
+  const touch = { id: null, x: 0, y: 0, mx: 0, my: 0, dx: 0, dy: 0, dash: false, rinse: false };   // x, y: middle of the joystick
   const REACH = 42, DEAD = 5;                      // joystick size in screen pixels: full speed at REACH
   let padPrev = [];
 
@@ -23,13 +23,19 @@
   // The joystick appears under the thumb. Push past its edge and it follows, so turning back is always a short move.
   let stick = null, host = null;
   const drawStick = () => {
-    stick.hidden = touch.id === null;
+    stick.hidden = touch.id === null || TD.dragMode();
     const r = host.getBoundingClientRect();
     stick.style.left = `${touch.x - r.left}px`; stick.style.top = `${touch.y - r.top}px`;
     stick.firstElementChild.style.transform = `translate(${touch.mx * REACH}px, ${touch.my * REACH}px)`;
   };
-  const letGo = () => { touch.id = null; touch.mx = touch.my = 0; if (stick) drawStick(); };
+  const letGo = () => { touch.id = null; touch.mx = touch.my = touch.dx = touch.dy = 0; if (stick) drawStick(); };
   const push = (e) => {
+    if (TD.dragMode()) {                           // the ship copies the finger, in game units
+      const k = TD.W / I.canvas.getBoundingClientRect().width;
+      touch.dx += (e.clientX - touch.x) * k; touch.dy += (e.clientY - touch.y) * k;
+      touch.x = e.clientX; touch.y = e.clientY;
+      return;
+    }
     let dx = e.clientX - touch.x, dy = e.clientY - touch.y;
     const d = Math.hypot(dx, dy);
     if (d > REACH) { const k = 1 - REACH / d; touch.x += dx * k; touch.y += dy * k; dx -= dx * k; dy -= dy * k; }
@@ -104,7 +110,7 @@
       const it = {
         mx: any(down, s.right) - any(down, s.left),
         my: any(down, s.down) - any(down, s.up),
-        dash: any(pressed, s.dash), rinse: any(pressed, s.rinse), target: null,
+        dash: any(pressed, s.dash), rinse: any(pressed, s.rinse), target: null, drag: null,
       };
       const pad = padFor[i];
       if (pad) {
@@ -115,6 +121,7 @@
         if (!coop && mouse.active && !it.mx && !it.my) it.target = { x: mouse.x, y: mouse.y };
         if (!coop) { it.dash = it.dash || mouse.dash; it.rinse = it.rinse || mouse.rinse; }
         if (touch.id !== null) { it.mx = touch.mx; it.my = touch.my; mouse.active = false; it.target = null; }
+        if (touch.dx || touch.dy) it.drag = { x: touch.dx * 1.6 * TD.speed(), y: touch.dy * 1.6 * TD.speed() };
         it.dash = it.dash || touch.dash; it.rinse = it.rinse || touch.rinse;
       }
       return it;
@@ -125,6 +132,7 @@
   I.flush = () => {
     pressed.clear();
     mouse.dash = mouse.rinse = touch.dash = touch.rinse = false;
+    touch.dx = touch.dy = 0;
   };
   I.reset = () => { I.flush(); letGo(); mouse.active = false; };
 })();

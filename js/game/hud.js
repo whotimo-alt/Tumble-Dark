@@ -81,7 +81,7 @@
       c.textAlign = 'center'; c.fillStyle = '#d9e8ea'; c.font = font(600, 20);
       const touch = matchMedia('(pointer: coarse)').matches;
       if (g.coop) { c.fillText('WASD, dash Space, rinse E', 320, 510); c.fillText('Arrows, dash right Shift, rinse Enter', 960, 510); }
-      else c.fillText(touch ? 'Hold your thumb down and push to fly. Tap a second finger to dash.' : 'Mouse or WASD to fly. Space or right click to dash. Your guns fire themselves.', 640, 502);
+      else c.fillText(touch ? `${TD.dragMode() ? 'Drag' : 'Hold your thumb down and push'} to fly. Tap a second finger to dash.` : 'Mouse or WASD to fly. Space or right click to dash. Your guns fire themselves.', 640, 502);
     }
   };
 })();

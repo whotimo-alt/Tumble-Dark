@@ -113,6 +113,15 @@
   for (const s of sliders) s.oninput = () => { TD.save.speed = +s.value; TD.persist(); drawSpeed(); };
   drawSpeed();
 
+  // ---- Touch control: joystick or drag, in the same two places -------------
+  const moveButtons = document.querySelectorAll('.move-mode');
+  const drawMove = () => {
+    for (const b of moveButtons) b.textContent = `Touch control: ${TD.dragMode() ? 'Drag' : 'Joystick'}`;
+    $('fly-tip').textContent = TD.dragMode() ? 'drag anywhere.' : 'put your thumb down anywhere and push.';
+  };
+  for (const b of moveButtons) b.onclick = () => { TD.save.drag = !TD.dragMode(); TD.persist(); drawMove(); };
+  drawMove();
+
   // ---- Phones and full screen ----------------------------------------------
   const UPRIGHT = matchMedia('(pointer: coarse) and (orientation: portrait) and (max-width: 600px)');
   const waitForTurn = () => { if (UPRIGHT.matches && screen === 'play') pause(); };

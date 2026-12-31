@@ -51,7 +51,7 @@ The prototype stage takes roughly 4 to 7 minutes. Weapons belong to the run; unl
 | Co-op P1 | WASD | Left Shift or Space | E |
 | Co-op P2 | Arrows | Right Shift or `/` | Enter |
 | Gamepad | Left stick or d-pad | A or right shoulder | X or B |
-| Touch | Thumb joystick, anywhere on screen | second finger tap | Rinse button |
+| Touch | Thumb joystick anywhere, or drag (a setting) | second finger tap | Rinse button |
 
 Guns fire by themselves. That keeps two players on one keyboard inside key-rollover limits,
 and leaves the player three decisions: where to be, when to dash, when to rinse.

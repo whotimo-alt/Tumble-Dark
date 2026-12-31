@@ -102,6 +102,7 @@
       if (g.wind) p.x += g.wind.force * dt;
       if (g.pull) { const a = TD.angle(p, g.pull); p.x += Math.cos(a) * g.pull.force * dt; p.y += Math.sin(a) * g.pull.force * dt; }
     }
+    if (it.drag) { const m = 24 * TD.speed(); p.x += TD.clamp(it.drag.x, -m, m); p.y += TD.clamp(it.drag.y, -m, m); }
     p.x = TD.clamp(p.x, 26, TD.W - 26); p.y = TD.clamp(p.y, 70, TD.FLOOR - 28);
     p.lean = TD.lerp(p.lean, TD.clamp((p.x - ox) / dt / 440, -1, 1), 0.2);
   };
