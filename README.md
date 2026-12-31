@@ -52,6 +52,7 @@ more health on each and 80% more boss health. Bullets on screen are capped.
 
 ## Extending it
 
+- **Every release**: raise the `?v=` number on all files in `index.html`, so phones load the new files instead of saved old ones.
 - **New enemy**: add an entry to `TD.FOES` with `hp`, `r`, `mat`, `update` and `draw`, then use its key in a stage. List any extra fields its drawing needs under `EXTRA` in `js/net/net.js`.
 - **New stage**: add an object to `TD.STAGES`. The game currently always loads the first one.
 - **New challenge mode**: add an entry to `TD.MODES`; it appears in the menu.
