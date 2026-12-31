@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tumble Dark</title>
+<meta name="claude:search" content="Tumble Dark is a 2D arcade space shooter for one player or two on the same screen. You fly a clothespin rocket through waves of felt chickens wearing stolen laundry, pick weapon upgrades in flight, and fight a zipper-necked rooster and a giant hen in a washing machine. Stitched felt art on night denim. A shoot 'em up, wave shooter, chicken shooter, local co-op game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="stage" data-screen="menu">
+  <div id="frame">
+    <canvas id="game" width="1280" height="720" aria-label="Tumble Dark game arena"></canvas>
+  </div>
+
+  <section id="menu" class="screen">
+    <div class="title"><h1>Tumble Dark</h1><p>The chickens found your lost laundry. They are wearing it.</p></div>
+    <div class="label">
+      <div class="seg" role="group" aria-label="Players">
+        <button id="solo" aria-pressed="true">One player</button><button id="coop" aria-pressed="false">Two players</button>
+      </div>
+      <div id="modes"></div>
+      <p id="keys-solo"><b>Fly</b> mouse, WASD or arrows. <b>Dash</b> Space or right click. <b>Rinse</b> E or click. Guns fire themselves.</p>
+      <p id="keys-coop" hidden><b>Player 1</b> WASD, Space, E. <b>Player 2</b> arrows, right Shift, Enter. Gamepads work too.</p>
+      <button class="mute plain">Sound on</button>
+    </div>
+  </section>
+
+  <section id="pause" class="screen" hidden>
+    <div class="label small"><h2>Paused</h2>
+      <button id="resume" class="main" data-focus>Resume</button><button id="restart">Restart stage</button><button id="quit">Main menu</button><button class="mute plain">Sound on</button>
+    </div>
+  </section>
+
+  <section id="end" class="screen" hidden>
+    <div class="label small"><h2 id="end-title"></h2><p id="end-sub"></p><dl id="end-stats"></dl><p id="end-note"></p>
+      <button id="retry" class="main" data-focus></button><button id="end-menu">Main menu</button>
+    </div>
+  </section>
+
+  <div id="touch"><button id="touch-pause">Pause</button><button id="touch-rinse">Rinse</button></div>
+</main>
+<script src="js/core/util.js"></script>
+<script src="js/core/input.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/data/upgrades.js"></script>
+<script src="js/data/modes.js"></script>
+<script src="js/data/stage1.js"></script>
+<script src="js/game/sprites.js"></script>
+<script src="js/game/fx.js"></script>
+<script src="js/game/weapons.js"></script>
+<script src="js/game/player.js"></script>
+<script src="js/game/foes.js"></script>
+<script src="js/game/bosses.js"></script>
+<script src="js/game/events.js"></script>
+<script src="js/game/fittings.js"></script>
+<script src="js/game/hud.js"></script>
+<script src="js/game/world.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
