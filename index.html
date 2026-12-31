@@ -15,7 +15,7 @@
 <link rel="icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <main id="stage" data-screen="menu">
@@ -40,6 +40,7 @@
       <div id="modes"></div>
       <p id="keys-solo"><span class="mouse"><b>Fly</b> mouse, WASD or arrows. <b>Dash</b> Space or right click. <b>Rinse</b> E or click.</span><span class="finger"><b>Fly</b> drag anywhere. <b>Dash</b> tap a second finger. <b>Rinse</b> the Rinse button.</span> Guns fire themselves.</p>
       <p id="keys-coop" hidden><b>Player 1</b> WASD, Space, E. <b>Player 2</b> arrows, right Shift, Enter. Gamepads work too.</p>
+      <label class="speed">Ship speed <input type="range" min="70" max="200" step="10" aria-label="Ship speed"><output></output></label>
       <p id="home-tip" hidden><b>Full screen on iPhone:</b> in Safari, tap Share, then Add to Home Screen.</p>
       <div class="row"><button class="mute plain">Sound on</button><button class="full plain" hidden>Full screen</button></div>
     </div>
@@ -47,7 +48,8 @@
 
   <section id="pause" class="screen" hidden>
     <div class="label small"><h2 id="pause-title">Paused</h2><p id="pause-note" hidden>Your friends are still playing. So are the chickens.</p>
-      <button id="resume" class="main" data-focus>Resume</button><button id="restart">Restart stage</button><button id="quit">Main menu</button><div class="row"><button class="mute plain">Sound on</button><button class="full plain" hidden>Full screen</button></div>
+      <button id="resume" class="main" data-focus>Resume</button><button id="restart">Restart stage</button><button id="quit">Main menu</button>
+      <label class="speed">Ship speed <input type="range" min="70" max="200" step="10" aria-label="Ship speed"><output></output></label><div class="row"><button class="mute plain">Sound on</button><button class="full plain" hidden>Full screen</button></div>
     </div>
   </section>
 
@@ -60,23 +62,23 @@
   <div id="turn" role="status"><b>Turn your phone sideways</b><span>The chickens will wait.</span></div>
   <div id="touch"><button id="touch-pause">Pause</button><button id="touch-rinse">Rinse</button></div>
 </main>
-<script src="js/core/util.js?v=4"></script>
-<script src="js/core/input.js?v=4"></script>
-<script src="js/core/audio.js?v=4"></script>
-<script src="js/data/weapons.js?v=4"></script>
-<script src="js/data/modes.js?v=4"></script>
-<script src="js/data/stage1.js?v=4"></script>
-<script src="js/game/sprites.js?v=4"></script>
-<script src="js/game/fx.js?v=4"></script>
-<script src="js/game/weapons.js?v=4"></script>
-<script src="js/game/player.js?v=4"></script>
-<script src="js/game/foes.js?v=4"></script>
-<script src="js/game/bosses.js?v=4"></script>
-<script src="js/game/events.js?v=4"></script>
-<script src="js/game/drops.js?v=4"></script>
-<script src="js/game/hud.js?v=4"></script>
-<script src="js/game/world.js?v=4"></script>
-<script src="js/net/net.js?v=4"></script>
-<script src="js/main.js?v=4"></script>
+<script src="js/core/util.js?v=5"></script>
+<script src="js/core/input.js?v=5"></script>
+<script src="js/core/audio.js?v=5"></script>
+<script src="js/data/weapons.js?v=5"></script>
+<script src="js/data/modes.js?v=5"></script>
+<script src="js/data/stage1.js?v=5"></script>
+<script src="js/game/sprites.js?v=5"></script>
+<script src="js/game/fx.js?v=5"></script>
+<script src="js/game/weapons.js?v=5"></script>
+<script src="js/game/player.js?v=5"></script>
+<script src="js/game/foes.js?v=5"></script>
+<script src="js/game/bosses.js?v=5"></script>
+<script src="js/game/events.js?v=5"></script>
+<script src="js/game/drops.js?v=5"></script>
+<script src="js/game/hud.js?v=5"></script>
+<script src="js/game/world.js?v=5"></script>
+<script src="js/net/net.js?v=5"></script>
+<script src="js/main.js?v=5"></script>
 </body>
 </html>

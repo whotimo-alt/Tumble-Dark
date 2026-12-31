@@ -58,11 +58,17 @@ dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
   #stage:is([data-screen=play], [data-screen=pause]) #turn { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; gap: 8px; padding: 24px; text-align: center; background: #0b1a22; }
   #turn b { font-size: 28px; }
 }
+input[type=range] { min-height: 32px; width: 100%; padding: 0; border: 0; background: none; accent-color: #1d5b70; }
+.speed { display: grid; grid-template-columns: auto minmax(0, 1fr) 3em; gap: 10px; align-items: center; font-weight: 600; }
+.speed output { text-align: right; }
 #touch { display: none; }
 @media (pointer: coarse) {
   .mouse { display: none; }
   .finger { display: inline; }
-  #stage[data-screen=play] #touch { display: flex; justify-content: space-between; position: absolute; inset: auto max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+  #stage[data-screen=play] #touch { display: block; position: absolute; inset: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) 16px; pointer-events: none; }
+  #touch button { position: absolute; right: 0; }
+  #touch-pause { top: 0; }
+  #touch-rinse { bottom: 0; }
   #touch button { pointer-events: auto; background: #f4ecd8; min-width: 92px; min-height: 56px; opacity: .85; }
   #touch .ready { background: #74dcff; opacity: 1; }
 }

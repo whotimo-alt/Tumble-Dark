@@ -42,7 +42,8 @@ window.TD = {};
 
   // Saved data is a convenience only; the game runs without it.
   const KEY = 'tumble-dark-v1';
-  TD.save = { cleared: false, best: {}, muted: false };
+  TD.save = { cleared: false, best: {}, muted: false, speed: 100 };          // speed: the player's own setting, in percent
   try { Object.assign(TD.save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* unavailable */ }
+  TD.speed = () => TD.clamp(+TD.save.speed || 100, 70, 200) / 100;
   TD.persist = () => { try { localStorage.setItem(KEY, JSON.stringify(TD.save)); } catch (e) { /* unavailable */ } };
 })();

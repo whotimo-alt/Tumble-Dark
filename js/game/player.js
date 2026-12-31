@@ -96,9 +96,10 @@
       TD.fx.burst(g, p.x, p.y, C.players[p.i], 1, 40, 6);
     } else {
       const k = 1 - Math.exp(-dt * 18);
-      p.vx += (mx * p.ship.speed - p.vx) * k; p.vy += (my * p.ship.speed - p.vy) * k;
+      const v = p.ship.speed * TD.speed();
+      p.vx += (mx * v - p.vx) * k; p.vy += (my * v - p.vy) * k;
       p.x += p.vx * dt; p.y += p.vy * dt;
-      if (it.drag) { p.x += TD.clamp(it.drag.x, -18, 18); p.y += TD.clamp(it.drag.y, -18, 18); }
+      if (it.drag) { const m = 24 * TD.speed(); p.x += TD.clamp(it.drag.x, -m, m); p.y += TD.clamp(it.drag.y, -m, m); }
       if (g.wind) p.x += g.wind.force * dt;
       if (g.pull) { const a = TD.angle(p, g.pull); p.x += Math.cos(a) * g.pull.force * dt; p.y += Math.sin(a) * g.pull.force * dt; }
     }

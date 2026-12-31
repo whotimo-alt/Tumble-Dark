@@ -26,7 +26,7 @@
       return { x: (e.clientX - r.left) / r.width * TD.W, y: (e.clientY - r.top) / r.height * TD.H };
     };
     addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT') return;                       // typing a room code
+      if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;                       // typing a room code
       if (I.playing && GAME_KEYS.has(e.code)) { e.preventDefault(); mouse.active = false; }
       if (!e.repeat) { down.add(e.code); pressed.add(e.code); if (I.onKey) I.onKey(e.code); }
     });
@@ -96,7 +96,7 @@
       if (i === 0) {
         if (!coop && mouse.active && !it.mx && !it.my) it.target = { x: mouse.x, y: mouse.y };
         if (!coop) { it.dash = it.dash || mouse.dash; it.rinse = it.rinse || mouse.rinse; }
-        if (touch.dx || touch.dy) it.drag = { x: touch.dx * 1.35, y: touch.dy * 1.35 };
+        if (touch.dx || touch.dy) it.drag = { x: touch.dx * 1.6 * TD.speed(), y: touch.dy * 1.6 * TD.speed() };
         it.dash = it.dash || touch.dash; it.rinse = it.rinse || touch.rinse;
       }
       return it;

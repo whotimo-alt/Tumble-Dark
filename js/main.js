@@ -107,6 +107,12 @@
   TD.input.onKey = (code) => { TD.audio.unlock(); if (code === 'KeyP' || code === 'Escape') pause(); if (code === 'KeyM') mute(); };
   addEventListener('blur', () => { if (screen === 'play' && !net.role && !q.has('god')) pause(); });
 
+  // ---- Ship speed setting, shown in the menu and in the pause screen ------
+  const sliders = document.querySelectorAll('.speed input');
+  const drawSpeed = () => { for (const s of sliders) { s.value = TD.speed() * 100; s.nextElementSibling.textContent = `${Math.round(TD.speed() * 100)}%`; } };
+  for (const s of sliders) s.oninput = () => { TD.save.speed = +s.value; TD.persist(); drawSpeed(); };
+  drawSpeed();
+
   // ---- Phones and full screen ----------------------------------------------
   const UPRIGHT = matchMedia('(pointer: coarse) and (orientation: portrait) and (max-width: 600px)');
   const waitForTurn = () => { if (UPRIGHT.matches && screen === 'play') pause(); };
