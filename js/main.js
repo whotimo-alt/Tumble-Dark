@@ -167,7 +167,7 @@
     requestAnimationFrame(frame);
   };
 
-  TD.input.init(canvas, stage);
+  TD.input.init(canvas, stage, $('stick'));
   resize();
   if (document.fonts) { document.fonts.load('700 20px "Barlow Semi Condensed"').catch(() => {}); document.fonts.load('400 40px "Alfa Slab One"').catch(() => {}); }
   toMenu();

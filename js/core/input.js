@@ -4,7 +4,8 @@
   const down = new Set();
   const pressed = new Set();
   const mouse = { x: 0, y: 0, active: false, dash: false, rinse: false };
-  const touch = { id: null, x: 0, y: 0, dx: 0, dy: 0, dash: false, rinse: false };
+  const touch = { id: null, x: 0, y: 0, mx: 0, my: 0, dash: false, rinse: false };   // x, y: middle of the joystick
+  const REACH = 42, DEAD = 5;                      // joystick size in screen pixels: full speed at REACH
   let padPrev = [];
 
   const SCHEMES = {
@@ -19,7 +20,26 @@
 
   const I = TD.input = { onKey: null, canvas: null, playing: false };
 
-  I.init = (canvas, host) => {   // host: the element that catches pointers, so touch can start outside the canvas
+  // The joystick appears under the thumb. Push past its edge and it follows, so turning back is always a short move.
+  let stick = null, host = null;
+  const drawStick = () => {
+    stick.hidden = touch.id === null;
+    const r = host.getBoundingClientRect();
+    stick.style.left = `${touch.x - r.left}px`; stick.style.top = `${touch.y - r.top}px`;
+    stick.firstElementChild.style.transform = `translate(${touch.mx * REACH}px, ${touch.my * REACH}px)`;
+  };
+  const letGo = () => { touch.id = null; touch.mx = touch.my = 0; if (stick) drawStick(); };
+  const push = (e) => {
+    let dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+    const d = Math.hypot(dx, dy);
+    if (d > REACH) { const k = 1 - REACH / d; touch.x += dx * k; touch.y += dy * k; dx -= dx * k; dy -= dy * k; }
+    const on = d > DEAD;
+    touch.mx = on ? dx / REACH : 0; touch.my = on ? dy / REACH : 0;
+    drawStick();
+  };
+
+  I.init = (canvas, stage, stickEl) => {   // stage catches pointers, so touch can start outside the canvas
+    host = stage; stick = stickEl;
     I.canvas = canvas;
     const toGame = (e) => {
       const r = canvas.getBoundingClientRect();
@@ -31,7 +51,7 @@
       if (!e.repeat) { down.add(e.code); pressed.add(e.code); if (I.onKey) I.onKey(e.code); }
     });
     addEventListener('keyup', (e) => down.delete(e.code));
-    addEventListener('blur', () => { down.clear(); touch.id = null; });
+    addEventListener('blur', () => { down.clear(); letGo(); });
     host.addEventListener('contextmenu', (e) => e.preventDefault());
     host.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button')) return;
@@ -42,7 +62,8 @@
         mouse.active = true;
         return;
       }
-      if (touch.id === null) Object.assign(touch, { id: e.pointerId, x: p.x, y: p.y });
+      if (!I.playing) return;
+      if (touch.id === null) { Object.assign(touch, { id: e.pointerId, x: e.clientX, y: e.clientY, mx: 0, my: 0 }); drawStick(); }
       else touch.dash = true;
     });
     addEventListener('pointermove', (e) => {
@@ -50,12 +71,9 @@
       if (e.pointerType === 'mouse') {
         if (Math.abs(e.movementX) + Math.abs(e.movementY) > 0) mouse.active = true;
         mouse.x = p.x; mouse.y = p.y;
-      } else if (e.pointerId === touch.id) {
-        touch.dx += p.x - touch.x; touch.dy += p.y - touch.y;
-        touch.x = p.x; touch.y = p.y;
-      }
+      } else if (e.pointerId === touch.id) push(e);
     });
-    const end = (e) => { if (e.pointerId === touch.id) touch.id = null; };
+    const end = (e) => { if (e.pointerId === touch.id) letGo(); };
     addEventListener('pointerup', end);
     addEventListener('pointercancel', end);
   };
@@ -86,7 +104,7 @@
       const it = {
         mx: any(down, s.right) - any(down, s.left),
         my: any(down, s.down) - any(down, s.up),
-        dash: any(pressed, s.dash), rinse: any(pressed, s.rinse), target: null, drag: null,
+        dash: any(pressed, s.dash), rinse: any(pressed, s.rinse), target: null,
       };
       const pad = padFor[i];
       if (pad) {
@@ -96,7 +114,7 @@
       if (i === 0) {
         if (!coop && mouse.active && !it.mx && !it.my) it.target = { x: mouse.x, y: mouse.y };
         if (!coop) { it.dash = it.dash || mouse.dash; it.rinse = it.rinse || mouse.rinse; }
-        if (touch.dx || touch.dy) it.drag = { x: touch.dx * 1.6 * TD.speed(), y: touch.dy * 1.6 * TD.speed() };
+        if (touch.id !== null) { it.mx = touch.mx; it.my = touch.my; mouse.active = false; it.target = null; }
         it.dash = it.dash || touch.dash; it.rinse = it.rinse || touch.rinse;
       }
       return it;
@@ -107,7 +125,6 @@
   I.flush = () => {
     pressed.clear();
     mouse.dash = mouse.rinse = touch.dash = touch.rinse = false;
-    touch.dx = touch.dy = 0;
   };
-  I.reset = () => { I.flush(); mouse.active = false; };
+  I.reset = () => { I.flush(); letGo(); mouse.active = false; };
 })();

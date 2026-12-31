@@ -99,7 +99,6 @@
       const v = p.ship.speed * TD.speed();
       p.vx += (mx * v - p.vx) * k; p.vy += (my * v - p.vy) * k;
       p.x += p.vx * dt; p.y += p.vy * dt;
-      if (it.drag) { const m = 24 * TD.speed(); p.x += TD.clamp(it.drag.x, -m, m); p.y += TD.clamp(it.drag.y, -m, m); }
       if (g.wind) p.x += g.wind.force * dt;
       if (g.pull) { const a = TD.angle(p, g.pull); p.x += Math.cos(a) * g.pull.force * dt; p.y += Math.sin(a) * g.pull.force * dt; }
     }
