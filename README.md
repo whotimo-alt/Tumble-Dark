@@ -20,6 +20,8 @@ choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
 
 Guns fire themselves. P pauses, M mutes.
 
+On iPhone, play sideways. For full screen, open the game in Safari, tap Share, then Add to Home Screen.
+
 ## Where things are
 
 | Path | What it holds |

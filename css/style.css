@@ -1,15 +1,16 @@
 /* One night-denim palette in every theme. Menus are sewn-in care labels over the canvas. */
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html, body { height: 100%; }
-body { margin: 0; background: #0b1a22; color: #f4ecd8; color-scheme: dark; font: 500 17px/1.4 "Barlow Semi Condensed", "Arial Narrow", sans-serif; overflow: hidden; }
-#stage { position: relative; height: 100%; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
-#frame { width: min(100vw, 100vh * 16 / 9); aspect-ratio: 16 / 9; box-shadow: 0 0 60px rgba(0, 0, 0, .5); }
+html { height: 100%; background: #0b1a22; }
+body { position: fixed; inset: 0; margin: 0; background: #0b1a22; color: #f4ecd8; color-scheme: dark; font: 500 17px/1.4 "Barlow Semi Condensed", "Arial Narrow", sans-serif; overflow: hidden; }
+/* The frame is sized from the space really visible: inside the notch and below any browser bars. */
+#stage { position: relative; height: 100%; container-type: size; -webkit-touch-callout: none; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+#frame { width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; box-shadow: 0 0 60px rgba(0, 0, 0, .5); }
 canvas { display: block; width: 100%; height: 100%; }
 #stage[data-screen=play] canvas { cursor: none; }
 
-.screen { position: absolute; inset: 0; overflow: auto; padding: 16px; touch-action: auto; }
-#menu { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 400px); gap: 32px; align-items: center; padding-inline: max(5vw, 16px); }
+.screen { position: absolute; inset: 0; overflow: auto; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); touch-action: auto; }
+#menu { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 400px); gap: 32px; align-items: center; padding-inline: max(5vw, 16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 #pause, #end { display: grid; place-items: center; background: rgba(8, 20, 27, .62); }
 h1, h2 { font-family: "Alfa Slab One", Georgia, serif; font-weight: 400; line-height: 1.02; margin: 0; }
 h1 { font-size: clamp(44px, 8.4vw, 116px); text-shadow: 0 .06em 0 #0b1a22; }
@@ -39,9 +40,19 @@ dl { margin: 0; display: grid; }
 dl div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed rgba(34, 49, 58, .4); }
 dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+.row { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.finger { display: none; }
+#turn { display: none; }
+/* Phones held upright while playing. Keep this query the same as UPRIGHT in main.js. */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+  #stage:is([data-screen=play], [data-screen=pause]) #turn { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; gap: 8px; padding: 24px; text-align: center; background: #0b1a22; }
+  #turn b { font-size: 28px; }
+}
 #touch { display: none; }
 @media (pointer: coarse) {
-  #stage[data-screen=play] #touch { display: flex; justify-content: space-between; position: absolute; inset: auto 16px 16px; pointer-events: none; }
+  .mouse { display: none; }
+  .finger { display: inline; }
+  #stage[data-screen=play] #touch { display: flex; justify-content: space-between; position: absolute; inset: auto max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; }
   #touch button { pointer-events: auto; background: #f4ecd8; min-width: 92px; min-height: 56px; opacity: .85; }
   #touch .ready { background: #74dcff; opacity: 1; }
 }

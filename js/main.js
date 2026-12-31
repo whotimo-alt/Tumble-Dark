@@ -65,6 +65,29 @@
   TD.input.onKey = (code) => { TD.audio.unlock(); if (code === 'KeyP' || code === 'Escape') pause(); if (code === 'KeyM') mute(); };
   addEventListener('blur', () => { if (screen === 'play' && !q.has('god')) pause(); });
 
+  // ---- Phones and full screen ----------------------------------------------
+  const UPRIGHT = matchMedia('(pointer: coarse) and (orientation: portrait) and (max-width: 600px)');
+  const waitForTurn = () => { if (UPRIGHT.matches && screen === 'play') pause(); };
+  UPRIGHT.addEventListener('change', waitForTurn);
+  const root = document.documentElement;
+  const canFull = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const toggleFull = async () => {
+    try {
+      if (isFull()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else {
+        await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (window.screen.orientation && window.screen.orientation.lock) await window.screen.orientation.lock('landscape');   // refused on iOS and desktop
+      }
+    } catch (e) { /* the browser said no: the game still fits the window */ }
+  };
+  const labelFull = () => { for (const b of document.querySelectorAll('.full')) b.textContent = isFull() ? 'Leave full screen' : 'Full screen'; };
+  for (const b of document.querySelectorAll('.full')) { b.hidden = !canFull; b.onclick = toggleFull; }
+  document.addEventListener('fullscreenchange', labelFull);
+  document.addEventListener('webkitfullscreenchange', labelFull);
+  // iPhones have no full screen for pages, but a Home Screen copy opens without Safari's bars.
+  $('home-tip').hidden = !/iPhone|iPod/.test(navigator.userAgent) || navigator.standalone === true;
+
   // ---- Canvas and loop ----------------------------------------------------
   const resize = () => {
     const k = Math.min(2, canvas.clientWidth / TD.W * (window.devicePixelRatio || 1)) || 1;
@@ -74,6 +97,7 @@
 
   const tick = () => {
     if (screen === 'play') {
+      waitForTurn(); if (screen !== 'play') return;
       TD.stepWorld(g, DT, TD.input.read(g.coop));
       if (g.over && screen === 'play') { endT += DT; if (endT > 1.1) finish(); }
     } else if (screen === 'menu') TD.stepWorld(g, DT, []);

@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <title>Tumble Dark</title>
 <meta name="claude:search" content="Tumble Dark is a 2D arcade space shooter for one player or two on the same screen. You fly a clothespin rocket through waves of felt chickens wearing stolen laundry, pick weapon upgrades in flight, and fight a zipper-necked rooster and a giant hen in a washing machine. Stitched felt art on night denim. A shoot 'em up, wave shooter, chicken shooter, local co-op game.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tumble Dark">
+<meta name="theme-color" content="#0b1a22">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -22,15 +30,16 @@
         <button id="solo" aria-pressed="true">One player</button><button id="coop" aria-pressed="false">Two players</button>
       </div>
       <div id="modes"></div>
-      <p id="keys-solo"><b>Fly</b> mouse, WASD or arrows. <b>Dash</b> Space or right click. <b>Rinse</b> E or click. Guns fire themselves.</p>
+      <p id="keys-solo"><span class="mouse"><b>Fly</b> mouse, WASD or arrows. <b>Dash</b> Space or right click. <b>Rinse</b> E or click.</span><span class="finger"><b>Fly</b> drag anywhere. <b>Dash</b> tap a second finger. <b>Rinse</b> the Rinse button.</span> Guns fire themselves.</p>
       <p id="keys-coop" hidden><b>Player 1</b> WASD, Space, E. <b>Player 2</b> arrows, right Shift, Enter. Gamepads work too.</p>
-      <button class="mute plain">Sound on</button>
+      <p id="home-tip" hidden><b>Full screen on iPhone:</b> in Safari, tap Share, then Add to Home Screen.</p>
+      <div class="row"><button class="mute plain">Sound on</button><button class="full plain" hidden>Full screen</button></div>
     </div>
   </section>
 
   <section id="pause" class="screen" hidden>
     <div class="label small"><h2>Paused</h2>
-      <button id="resume" class="main" data-focus>Resume</button><button id="restart">Restart stage</button><button id="quit">Main menu</button><button class="mute plain">Sound on</button>
+      <button id="resume" class="main" data-focus>Resume</button><button id="restart">Restart stage</button><button id="quit">Main menu</button><div class="row"><button class="mute plain">Sound on</button><button class="full plain" hidden>Full screen</button></div>
     </div>
   </section>
 
@@ -40,6 +49,7 @@
     </div>
   </section>
 
+  <div id="turn" role="status"><b>Turn your phone sideways</b><span>The chickens will wait.</span></div>
   <div id="touch"><button id="touch-pause">Pause</button><button id="touch-rinse">Rinse</button></div>
 </main>
 <script src="js/core/util.js"></script>
