@@ -27,10 +27,48 @@
       return `<button id="mode-${k}" data-mode="${k}" ${lock ? 'disabled' : ''} ${k === 'normal' ? 'data-focus' : ''}><b>${m.name}</b><span>${lock ? 'Clear the stage once to open' : m.text}</span>${best ? `<i>Best ${best.toLocaleString('en-US')}</i>` : ''}</button>`;
     }).join('');
   };
-  const toMenu = () => { g = menuWorld(); TD.audio.intensity = 0; drawModes(); setCoop(coop); show('menu'); };
-  const setCoop = (v) => { coop = v; $('solo').setAttribute('aria-pressed', !v); $('coop').setAttribute('aria-pressed', v); $('keys-solo').hidden = v; $('keys-coop').hidden = !v; };
-  const start = (opts) => { TD.audio.unlock(); startOpts = opts; g = TD.newWorld(opts); TD.input.reset(); acc = 0; endT = 0; show('play'); };
-  const pause = () => { if (screen === 'play' && !g.over) show('pause'); else if (screen === 'pause') { TD.input.reset(); show('play'); } };
+  const net = TD.net;
+  let players = 'solo';                                  // solo, coop or online
+  const setPlayers = (kind) => { players = kind; coop = kind === 'coop'; drawRoom(); };
+  const toMenu = () => { net.leave(); net.world = null; g = menuWorld(); TD.audio.intensity = 0; drawModes(); say(''); drawRoom(); show('menu'); };
+
+  // ---- Online room --------------------------------------------------------
+  const say = (text) => { $('room-msg').textContent = text; };
+  const drawRoom = () => {
+    for (const id of ['solo', 'coop', 'online']) $(id).setAttribute('aria-pressed', id === players);
+    const on = players === 'online';
+    $('keys-solo').hidden = coop; $('keys-coop').hidden = !coop;
+    $('room').hidden = !on; $('modes').hidden = on && net.role !== 'host';
+    $('room-start').hidden = !!net.role; $('room-lobby').hidden = !net.role; $('room-show').textContent = net.code;
+    if (net.role === 'host') say(net.count === 1 ? 'Send the code or link to your friends. Keep this page open.' : `${net.count} of ${net.MAX} players are here. Pick a mode to start.`);
+    if (net.role === 'guest') say(`${net.count} of ${net.MAX} players are here. Waiting for the host to start.`);
+  };
+  const connect = async (what, busy) => {
+    TD.audio.unlock(); say(busy); $('room-create').disabled = true;
+    try { await what(); } catch (e) { say(e.message); }
+    $('room-create').disabled = false;
+    if (net.role) drawRoom();
+  };
+  net.onChange = drawRoom;
+  net.onStart = (opts) => start(opts);
+  net.onClosed = (msg) => { players = 'online'; coop = false; toMenu(); say(msg); };
+  $('room-create').onclick = () => connect(net.host, 'Opening a room...');
+  $('room-join').onsubmit = (e) => {
+    e.preventDefault();
+    const code = $('room-code').value.trim().toUpperCase(); $('room-code').blur();
+    if (!/^[A-Z]{5}$/.test(code)) say('A room code is five letters.'); else connect(() => net.join(code), 'Joining...');
+  };
+  $('room-leave').onclick = () => { net.leave(); say(''); drawRoom(); };
+  $('room-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#${net.code}`); $('room-copy').textContent = 'Copied'; } catch (e) { $('room-copy').textContent = 'Copy failed: use the code'; }
+    setTimeout(() => { $('room-copy').textContent = 'Copy invite link'; }, 2000);
+  };
+
+  // Starts a run, telling everyone in the room when there is one.
+  const launch = (opts) => { if (net.role === 'host') { const n = net.begin(opts.mode); start({ ...opts, coop: false, net: 'host', n, me: 0 }); } else start(opts); };
+  const start = (opts) => { TD.audio.unlock(); startOpts = opts; g = TD.newWorld(opts); net.world = g; TD.input.reset(); acc = 0; endT = 0; show('play'); };
+  const pause = () => { if (screen === 'play' && !g.over) show('pause'); else if (screen === 'pause') { TD.input.reset(); show('play'); } drawPause(); };
+  const drawPause = () => { $('pause-title').textContent = net.role ? 'Menu' : 'Paused'; $('pause-note').hidden = !net.role; $('restart').hidden = net.role === 'guest'; $('quit').textContent = net.role ? 'Leave room' : 'Main menu'; };
   const mute = () => { const m = TD.audio.toggleMute(); for (const b of document.querySelectorAll('.mute')) b.textContent = m ? 'Sound off' : 'Sound on'; };
 
   const finish = () => {
@@ -48,22 +86,26 @@
     $('end-sub').textContent = win ? 'The flock has given back the laundry. Most of it.' : `The chickens kept everything. You reached “${step.name}”.`;
     $('end-stats').innerHTML = [['Score', g.score.toLocaleString('en-US')], ['Chickens popped', g.kills], ['Hits taken', g.hits], ['Side jobs', g.sides], ['Time', mins]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     $('end-note').textContent = note.trim();
+    net.inRun = false;
+    $('retry').hidden = net.role === 'guest'; $('end-menu').textContent = net.role ? 'Leave room' : 'Main menu';
+    if (net.role === 'guest') $('end-note').textContent = `${note.replace('Retry keeps your build. Only the score starts over.', '').trim()} Waiting for the host to go again.`.trim();
     $('retry').textContent = win ? 'Play again' : 'Retry this wave';
     show('end');
   };
 
-  $('modes').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b && !b.disabled) start({ coop, mode: b.dataset.mode }); });
-  $('solo').onclick = () => { TD.audio.unlock(); setCoop(false); TD.sfx('ui'); };
-  $('coop').onclick = () => { TD.audio.unlock(); setCoop(true); TD.sfx('ui'); };
+  $('modes').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b && !b.disabled) launch({ coop, mode: b.dataset.mode }); });
+  $('solo').onclick = () => { TD.audio.unlock(); net.leave(); say(''); setPlayers('solo'); TD.sfx('ui'); };
+  $('coop').onclick = () => { TD.audio.unlock(); net.leave(); say(''); setPlayers('coop'); TD.sfx('ui'); };
+  $('online').onclick = () => { TD.audio.unlock(); setPlayers('online'); TD.sfx('ui'); };
   $('resume').onclick = pause;
-  $('restart').onclick = () => start({ coop: g.coop, mode: g.modeKey });
+  $('restart').onclick = () => launch({ coop: g.coop, mode: g.modeKey });
   $('quit').onclick = $('end-menu').onclick = toMenu;
-  $('retry').onclick = () => start(g.over === 'win' || !g.snapshot ? { coop: g.coop, mode: g.modeKey } : { coop: g.coop, mode: g.modeKey, step: g.snapshot.step, snapshot: g.snapshot.players });
+  $('retry').onclick = () => launch(g.over === 'win' || !g.snapshot ? { coop: g.coop, mode: g.modeKey } : { coop: g.coop, mode: g.modeKey, step: g.snapshot.step, snapshot: g.snapshot.players.filter((_, i) => !g.players[i].gone) });
   $('touch-rinse').onclick = () => TD.input.touchRinse();
   $('touch-pause').onclick = pause;
   for (const b of document.querySelectorAll('.mute')) { b.onclick = mute; b.textContent = TD.save.muted ? 'Sound off' : 'Sound on'; }
   TD.input.onKey = (code) => { TD.audio.unlock(); if (code === 'KeyP' || code === 'Escape') pause(); if (code === 'KeyM') mute(); };
-  addEventListener('blur', () => { if (screen === 'play' && !q.has('god')) pause(); });
+  addEventListener('blur', () => { if (screen === 'play' && !net.role && !q.has('god')) pause(); });
 
   // ---- Phones and full screen ----------------------------------------------
   const UPRIGHT = matchMedia('(pointer: coarse) and (orientation: portrait) and (max-width: 600px)');
@@ -96,10 +138,13 @@
   const sizeWatch = new ResizeObserver(resize); sizeWatch.observe(canvas);
 
   const tick = () => {
-    if (screen === 'play') {
-      waitForTurn(); if (screen !== 'play') return;
-      TD.stepWorld(g, DT, TD.input.read(g.coop));
-      if (g.over && screen === 'play') { endT += DT; if (endT > 1.1) finish(); }
+    if (screen === 'play' || (screen === 'pause' && net.role)) {    // an online run never stops for one player
+      waitForTurn(); if (screen !== 'play' && !net.role) return;
+      const keys = TD.input.read(g.coop);
+      const own = screen === 'play' ? keys[0] : { mx: 0, my: 0, dash: false, rinse: false };
+      if (net.role === 'guest') net.guestStep(g, DT, own);
+      else { TD.stepWorld(g, DT, net.role === 'host' ? net.hostIntents(g, own) : keys); if (net.role === 'host') net.hostSend(g); }
+      if (g.over) { endT += DT; if (endT > 1.1) finish(); }
     } else if (screen === 'menu') TD.stepWorld(g, DT, []);
   };
   const frame = (now) => {
@@ -120,6 +165,8 @@
   resize();
   if (document.fonts) { document.fonts.load('700 20px "Barlow Semi Condensed"').catch(() => {}); document.fonts.load('400 40px "Alfa Slab One"').catch(() => {}); }
   toMenu();
+  const invite = /^#([A-Za-z]{5})$/.exec(location.hash);       // an invite link fills in the code
+  if (invite) { setPlayers('online'); $('room-code').value = invite[1].toUpperCase(); say('You are invited. Tap Join.'); }
   if (q.has('step')) start({ coop: q.has('coop'), mode: q.get('mode') || 'normal', step: +q.get('step'), god: q.has('god') });
   TD.debug = { get world() { return g; }, start, tick };
   requestAnimationFrame(frame);

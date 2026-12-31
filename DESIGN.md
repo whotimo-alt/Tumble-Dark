@@ -116,7 +116,10 @@ Reward is a repair button, thread and score. Failing costs nothing.
 - Threads (pickups) are credited to both players. No stealing.
 - A downed player becomes a tangle; hover beside them to unpick them. The next wave also
   brings them back.
-- Enemy health scales by 1.6; bullet counts do not, so the screen stays readable.
+- Each extra player adds about 25% more chickens, 35% more health on each and 80% more boss
+  health. Bullets on screen are capped, so the fight gets harder but stays readable.
+- Online rooms hold up to four. Each player picks from their own three labels on their own screen;
+  after 25 seconds a label is picked for them, so nobody is left waiting.
 
 ## Replay without grind
 
@@ -132,4 +135,5 @@ Reward is a repair button, thread and score. Failing costs nothing.
 
 In: Peg, six chickens, Old Zip, the Grand Tumbler, one nine-wave load, three threads, three
 blends, four trims, two hazards, two objectives, co-op, two challenge modes.
-Out: more ships, more loads, online play, key remapping.
+Added since: online rooms for up to four, iPhone full screen.
+Out: more ships, more loads, key remapping.

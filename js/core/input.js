@@ -26,6 +26,7 @@
       return { x: (e.clientX - r.left) / r.width * TD.W, y: (e.clientY - r.top) / r.height * TD.H };
     };
     addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;                       // typing a room code
       if (I.playing && GAME_KEYS.has(e.code)) { e.preventDefault(); mouse.active = false; }
       if (!e.repeat) { down.add(e.code); pressed.add(e.code); if (I.onKey) I.onKey(e.code); }
     });

@@ -27,7 +27,17 @@ button:focus-visible { outline: 4px solid #2f8fb5; outline-offset: 2px; }
 button.main, .seg [aria-pressed=true] { background: #1d5b70; border-color: #1d5b70; color: #fff; }
 button.main:hover { background: #164758; }
 button.plain { border-color: transparent; justify-self: start; padding-inline: 4px; text-decoration: underline; }
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.seg button { padding-inline: 4px; }
+#room, #room-start { display: grid; gap: 10px; }
+#room-join { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+#room-lobby { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; }
+#room-lobby span { grid-column: 1 / -1; }
+#room-show { font: 400 38px/1.1 "Alfa Slab One", Georgia, serif; letter-spacing: .06em; user-select: text; -webkit-user-select: text; }
+#room-leave { grid-column: 1 / -1; }
+#room-msg:empty { display: none; }
+input { font: 600 20px/1.2 "Barlow Semi Condensed", "Arial Narrow", sans-serif; min-height: 44px; padding: 8px 12px; border: 2px solid #22313a; border-radius: 8px; background: #fff; color: #22313a; text-transform: uppercase; user-select: text; -webkit-user-select: text; }
+input:focus-visible { outline: 4px solid #2f8fb5; outline-offset: 2px; }
 #modes { display: grid; gap: 8px; }
 #modes button { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 1px 10px; }
 #modes b { font-size: 21px; }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tumble Dark</title>
-<meta name="claude:search" content="Tumble Dark is a 2D arcade space shooter for one player or two on the same screen. You fly a clothespin rocket through waves of felt chickens wearing stolen laundry, pick weapon upgrades in flight, and fight a zipper-necked rooster and a giant hen in a washing machine. Stitched felt art on night denim. A shoot 'em up, wave shooter, chicken shooter, local co-op game.">
+<meta name="claude:search" content="Tumble Dark is a 2D arcade space shooter for one player, two on the same screen, or up to four friends online with a room code. You fly a clothespin rocket through waves of felt chickens wearing stolen laundry, pick weapon upgrades in flight, and fight a zipper-necked rooster and a giant hen in a washing machine. Stitched felt art on night denim. A shoot 'em up, wave shooter, chicken shooter, local co-op game.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,7 +27,15 @@
     <div class="title"><h1>Tumble Dark</h1><p>The chickens found your lost laundry. They are wearing it.</p></div>
     <div class="label">
       <div class="seg" role="group" aria-label="Players">
-        <button id="solo" aria-pressed="true">One player</button><button id="coop" aria-pressed="false">Two players</button>
+        <button id="solo" aria-pressed="true">One player</button><button id="coop" aria-pressed="false">Two players</button><button id="online" aria-pressed="false">Online</button>
+      </div>
+      <div id="room" hidden>
+        <div id="room-start">
+          <button id="room-create" class="main">Create a room</button>
+          <form id="room-join"><input id="room-code" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button>Join</button></form>
+        </div>
+        <div id="room-lobby" hidden><span>Room code</span><strong id="room-show"></strong><button id="room-copy">Copy invite link</button><button id="room-leave" class="plain">Leave room</button></div>
+        <p id="room-msg" role="status"></p>
       </div>
       <div id="modes"></div>
       <p id="keys-solo"><span class="mouse"><b>Fly</b> mouse, WASD or arrows. <b>Dash</b> Space or right click. <b>Rinse</b> E or click.</span><span class="finger"><b>Fly</b> drag anywhere. <b>Dash</b> tap a second finger. <b>Rinse</b> the Rinse button.</span> Guns fire themselves.</p>
@@ -38,7 +46,7 @@
   </section>
 
   <section id="pause" class="screen" hidden>
-    <div class="label small"><h2>Paused</h2>
+    <div class="label small"><h2 id="pause-title">Paused</h2><p id="pause-note" hidden>Your friends are still playing. So are the chickens.</p>
       <button id="resume" class="main" data-focus>Resume</button><button id="restart">Restart stage</button><button id="quit">Main menu</button><div class="row"><button class="mute plain">Sound on</button><button class="full plain" hidden>Full screen</button></div>
     </div>
   </section>
@@ -68,6 +76,7 @@
 <script src="js/game/fittings.js"></script>
 <script src="js/game/hud.js"></script>
 <script src="js/game/world.js"></script>
+<script src="js/net/net.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -110,5 +110,5 @@
       },
     },
   };
-  TD.startObjective = (g, key) => { const o = { def: TD.OBJECTIVES[key], dead: false }; g.objective = o; o.def.start(o, g); TD.sfx('ready'); };
+  TD.startObjective = (g, key) => { const o = { key, def: TD.OBJECTIVES[key], dead: false }; g.objective = o; o.def.start(o, g); TD.sfx('ready'); };
 })();

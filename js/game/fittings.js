@@ -3,11 +3,14 @@
   const C = TD.COL, S = TD.spr, TAU = TD.TAU;
   const W = 190, H = 206, DWELL = 0.65;
 
+  // On one screen each player gets half of it. Online, everyone has the middle of their own screen.
+  TD.labelSpots = (g, i, picks) => {
+    const mid = g.coop ? (i ? 960 : 320) : 640, gap = g.coop ? 203 : 250;
+    return picks.map((id, k) => ({ id, x: mid + (k - 1) * gap, y: 300 }));
+  };
+  const LIMIT = 25;                                      // online only: nobody can hold up the others for ever
   TD.startFitting = (g, first) => {
-    g.fitting = { t: 0, done: false, end: 0, sets: g.players.map((p) => {
-      const mid = g.coop ? (p.i ? 960 : 320) : 640, gap = g.coop ? 203 : 250;
-      return { p, picked: -1, hold: 0, on: -1, opts: TD.offer(p.up, first).map((id, k) => ({ id, x: mid + (k - 1) * gap, y: 300 })) };
-    }) };
+    g.fitting = { t: 0, end: 0, sets: g.players.filter((p) => !p.gone).map((p) => ({ p, picked: -1, hold: 0, on: -1, opts: TD.labelSpots(g, p.i, TD.offer(p.up, first)) })) };
   };
   TD.applyUpgrade = (p, id) => {
     p.up[id]++; p.fits++;                                      // every fitting also firms up the base gun
@@ -19,11 +22,12 @@
     if (F.t < 0.7) return false;
     let all = true;
     for (const s of F.sets) {
-      if (s.picked >= 0) continue;
+      if (s.picked >= 0 || s.p.gone) continue;
       all = false;
-      const on = s.opts.findIndex((o) => Math.abs(s.p.x - o.x) < W / 2 && Math.abs(s.p.y - o.y) < H / 2 + 8);
+      const late = g.net && F.t > LIMIT;
+      const on = late ? 0 : s.opts.findIndex((o) => Math.abs(s.p.x - o.x) < W / 2 && Math.abs(s.p.y - o.y) < H / 2 + 8);
       if (on !== s.on) { s.on = on; s.hold = 0; if (on >= 0) TD.sfx('ui'); }
-      if (on >= 0 && (s.hold += dt) >= DWELL) {
+      if (on >= 0 && ((s.hold += dt) >= DWELL || late)) {
         const o = s.opts[on]; s.picked = on; TD.applyUpgrade(s.p, o.id);
         TD.sfx('sew'); TD.fx.burst(g, o.x, o.y, C.players[s.p.i], 26, 330, 6); TD.fx.ring(g, o.x, o.y, 130, C.players[s.p.i], 0.4);
         TD.fx.text(g, s.p.x, s.p.y - 50, `${TD.UPGRADES[o.id].name} sewn on`, C.players[s.p.i], 24);
@@ -60,7 +64,8 @@
   TD.drawFitting = (c, g) => {
     const F = g.fitting; if (!F) return;
     const e = 1 - Math.pow(1 - TD.clamp(F.t / 0.7, 0, 1), 3);
-    for (const s of F.sets) {
+    const mine = g.net ? F.sets.filter((s) => s.p.i === g.me) : F.sets;
+    for (const s of mine) {
       const col = C.players[s.p.i];
       s.opts.forEach((o, k) => {
         const u = TD.UPGRADES[o.id], lvl = s.p.up[o.id], on = s.on === k && s.picked < 0;
@@ -81,9 +86,10 @@
         c.restore();
       });
     }
-    if (F.sets.some((s) => s.picked < 0)) {
+    const choosing = mine.some((s) => s.picked < 0);
+    if (choosing || F.sets.some((s) => s.picked < 0 && !s.p.gone)) {
       c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `700 25px ${TD.FONT}`; c.globalAlpha = e;
-      c.fillText('Fly into a label and hold to sew it on', 640, 470); c.globalAlpha = 1;
+      c.fillText(!choosing ? 'Waiting for your friends to choose' : `Fly into a label and hold to sew it on${g.net && F.t > LIMIT - 10 ? ` (${Math.max(0, Math.ceil(LIMIT - F.t))})` : ''}`, 640, 470); c.globalAlpha = 1;
     }
   };
 })();

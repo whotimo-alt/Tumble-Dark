@@ -28,15 +28,27 @@
     }
   };
 
+  // Online friends, small, along the right of the strip.
+  const friends = (c, g) => {
+    g.players.filter((p) => p.i !== g.me).forEach((p, k) => {
+      const x = TD.W - 160 - k * 165, y = TD.FLOOR + 24, col = C.players[p.i];
+      c.textAlign = 'left'; c.font = font(700, 17); c.fillStyle = col; c.globalAlpha = p.gone ? 0.4 : 1; c.fillText(`P${p.i + 1}`, x, y + 5);
+      if (p.gone || p.down) { c.font = font(600, 15); c.fillStyle = '#fff'; c.fillText(p.gone ? 'Left' : 'Tangled', x + 30, y + 5); c.globalAlpha = 1; return; }
+      for (let i = 0; i < p.maxHull; i++) { c.fillStyle = i < p.hull ? col : 'rgba(255,255,255,.15)'; c.beginPath(); c.arc(x + 36 + i * 17, y, 6, 0, TAU); c.fill(); }
+      c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x, y + 17, 130, 5); c.fillStyle = p.rinse >= 100 ? '#fff' : col; c.fillRect(x, y + 17, 1.3 * Math.min(100, p.rinse), 5);
+    });
+  };
+
   TD.drawHud = (c, g) => {
     const F = TD.FLOOR, step = g.stage.steps[g.step];
     c.fillStyle = '#0c2029'; c.fillRect(0, F, TD.W, TD.H - F);
     c.strokeStyle = '#5b8794'; c.lineWidth = 2; c.setLineDash([12, 7]); c.beginPath(); c.moveTo(0, F + 4); c.lineTo(TD.W, F + 4); c.stroke(); c.setLineDash([]);
-    corner(c, g.players[0], false, g);
-    if (g.players[1]) corner(c, g.players[1], true, g);
-    const sx = g.coop ? 640 : TD.W - 24, m = TD.mult(g);
-    c.textAlign = g.coop ? 'center' : 'right'; c.fillStyle = '#fff'; c.font = font(700, 30); c.fillText(g.score.toLocaleString('en-US'), sx, F + 34);
+    corner(c, g.players[g.me], false, g);
+    if (g.net) friends(c, g); else if (g.players[1]) corner(c, g.players[1], true, g);
+    const mid = g.coop || g.net, sx = mid ? 640 : TD.W - 24, m = TD.mult(g);
+    c.textAlign = mid ? 'center' : 'right'; c.fillStyle = '#fff'; c.font = font(700, 30); c.fillText(g.score.toLocaleString('en-US'), sx, F + 34);
     c.font = font(600, 15); c.fillStyle = m > 1 ? '#fff' : '#9fb8bf'; c.fillText(`Bundle x${m}`, sx, F + 53);
+    if (g.net && !g.over && TD.net.silence(g) > 2) { c.textAlign = 'center'; c.font = font(700, 28); c.fillStyle = '#fff'; c.fillText('Waiting for the host', 640, 330); }
     if (!step) return;
 
     // Stage progress: one stitch per wave.

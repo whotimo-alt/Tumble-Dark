@@ -7,12 +7,32 @@
   TD.spawn = (g, type, props = {}) => {
     const def = FOES[type];
     const f = { type, def, x: 640, y: -60, r: def.r, t: 0, flash: 0, soak: 0, stiff: 0, rod: 0, ph: TD.rand(TAU), ...props };
-    f.hp = f.maxHp = def.hp * (g.coop ? 1.6 : 1);
+    f.id = g.ids = (g.ids || 0) + 1;
+    f.hp = f.maxHp = def.hp * (1 + (TD.crew(g) - 1) * (def.boss ? 0.8 : 0.35));
     if (def.init) def.init(f, g);
     g.foes.push(f);
     return f;
   };
+  // Players in the run. Each extra one brings tougher bosses, tougher chickens and more of them.
+  TD.crew = (g) => Math.max(1, g.players.filter((p) => !p.gone).length);
+  TD.crowd = (events, crew) => {
+    if (crew < 2) return events;
+    const out = events.slice(); let due = 0;
+    for (const e of events) {
+      if (!e.foe || TD.FOES[e.foe].boss || e.foe === 'pillow') continue;
+      due += 0.25 * (crew - 1);
+      if (due < 1) continue;
+      due -= 1;
+      const extra = { ...e, t: e.t + 1.1 };
+      if (e.dir) extra.dir = -e.dir;
+      if (e.x !== undefined) extra.x = TD.W - e.x;
+      if (e.R) { extra.t = e.t; extra.R = e.R + 52; extra.i = (e.i || 0) + 2; }     // snaps form an outer ring
+      out.push(extra);
+    }
+    return out;
+  };
   TD.fire = (g, x, y, a, speed, r = 7) => {
+    if (g.bullets.length > 62 + 13 * TD.crew(g)) return;                 // more friends must not mean an unreadable screen
     const v = speed * g.mode.bullet;
     g.bullets.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r });
   };

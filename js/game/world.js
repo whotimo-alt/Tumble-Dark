@@ -2,18 +2,20 @@
 (() => {
   const S = TD.spr;
 
-  // opts: { coop, mode, step, snapshot }
+  // opts: { coop, mode, step, snapshot, net, n, me }. net is 'host' or 'guest' in an online run.
   TD.newWorld = (opts) => {
     const g = {
-      t: 0, coop: !!opts.coop, modeKey: opts.mode || 'normal', mode: TD.MODES[opts.mode || 'normal'], stage: TD.STAGES[0],
+      t: 0, coop: !!opts.coop, net: opts.net || null, me: opts.me || 0, n: opts.n || (opts.coop ? 2 : 1), modeKey: opts.mode || 'normal', mode: TD.MODES[opts.mode || 'normal'], stage: TD.STAGES[0],
       players: [], shots: [], foes: [], bullets: [], zones: [], pickups: [], sheets: [], rinses: [], fx: [],
       wind: null, pull: null, objective: null, fitting: null, firing: false,
       score: 0, bundle: 0, bundleT: 0, kills: 0, hits: 0, sides: 0, shake: 0, hitstop: 0,
       step: -1, st: 0, queue: [], waveOver: false, banner: 0, over: null, god: !!opts.god, snapshot: null,
     };
     if (!opts.demo) {
-      g.players = Array.from({ length: g.coop ? 2 : 1 }, (_, i) => TD.newPlayer(g, i));
-      if (opts.snapshot) opts.snapshot.forEach((s, i) => { const p = g.players[i]; p.up = { ...s.up }; p.fits = s.fits; p.maxHull = p.hull = s.maxHull; p.rinse = Math.max(50, s.rinse); });
+      g.players = Array.from({ length: g.n }, (_, i) => TD.newPlayer(g, i));
+      if (g.net === 'guest') return g;                    // the host sends everything else
+      if (g.net) for (const p of g.players) p.remote = p.i > 0;
+      if (opts.snapshot) opts.snapshot.slice(0, g.n).forEach((s, i) => { const p = g.players[i]; p.up = { ...s.up }; p.fits = s.fits; p.maxHull = p.hull = s.maxHull; p.rinse = Math.max(50, s.rinse); });
       enterStep(g, opts.step || 0);
     }
     return g;
@@ -27,7 +29,7 @@
     for (const p of g.players) if (p.down) TD.revive(g, p, 2);
     if (step.type === 'fit') { g.firing = false; TD.startFitting(g, step.first); return; }
     g.snapshot = { step: n, players: g.players.map((p) => ({ up: { ...p.up }, fits: p.fits, maxHull: p.maxHull, rinse: p.rinse })) };
-    g.queue = step.events.slice().sort((a, b) => a.t - b.t);
+    g.queue = TD.crowd(step.events, TD.crew(g)).slice().sort((a, b) => a.t - b.t);
     g.firing = true; g.banner = 2.4; TD.audio.intensity = step.music;
     if (step.boss) TD.sfx('warn');
   }
@@ -81,7 +83,11 @@
     TD.fx.draw(c, g, false);
     TD.drawFitting(c, g);
     for (const k of g.pickups) S.pickup(c, k);
-    for (const p of g.players) S.player(c, p, g.t);
+    for (const p of g.players) if (!p.gone) S.player(c, p, g.t);
+    if (g.net) for (const p of g.players) if (!p.gone) {
+      c.font = `700 15px ${TD.FONT}`; c.textAlign = 'center'; c.globalAlpha = 0.8; c.fillStyle = TD.COL.players[p.i];
+      c.fillText(p.i === g.me ? 'You' : `P${p.i + 1}`, p.x, p.y + 52); c.globalAlpha = 1;
+    }
     for (const b of g.bullets) S.bullet(c, b);
     TD.fx.draw(c, g, true);
     c.restore();

@@ -64,6 +64,7 @@
   };
   TD.sfx = (name) => {
     if (!ac || TD.save.muted) return;
+    if (!Object.keys(SFX).includes(name)) return;
     const [gap, play] = SFX[name];
     if (ac.currentTime - (last[name] || -9) < gap) return;
     last[name] = ac.currentTime;

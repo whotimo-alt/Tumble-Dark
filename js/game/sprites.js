@@ -86,7 +86,7 @@
   };
 
   S.player = (c, p, t) => {
-    const col = C.players[p.i], dark = ['#2f7fa3', '#7a5bb5'][p.i];
+    const col = C.players[p.i], dark = ['#2f7fa3', '#7a5bb5', '#7f95a0', '#3a55b0'][p.i];
     c.save(); c.translate(p.x, p.y);
     if (p.down) {
       c.rotate(Math.sin(t * 2) * 0.15);

@@ -42,6 +42,9 @@
         while (f.acc >= STEP) { f.acc -= STEP; const k = 1 - f.acc / (d || 1); f.trail.unshift({ x: TD.lerp(px, f.x, k), y: TD.lerp(py, f.y, k) }); f.trail.pop(); }
         if (d > 0.5) f.face = TD.lerp(f.face, TD.clamp((f.x - px) / dt / 500, -1, 1), 0.12);
       }
+      TD.FOES.zip.syncParts(f);
+    },
+    syncParts: (f) => {
       f.parts = [{ x: f.x, y: f.y, r: 34, mult: 1 }];
       for (let i = 0; i < SEG; i++) { const p = f.trail[(i + 1) * GAP]; f.parts.push({ x: p.x, y: p.y, r: 17, mult: 0.5 }); }
     },
@@ -74,6 +77,7 @@
   TD.FOES.tumbler = {
     name: 'The Grand Tumbler', hp: 2100, r: 150, mat: null, boss: true, score: 20000, thread: 20, bits: '#efe4d2',
     init: (f) => { f.x = 640; f.y = -260; f.phase = 0; f.pt = -2.4; f.door = 0; f.shield = true; f.a = 0; f.n = 0; f.fan = 0; f.safe = 3; f.parts = []; },
+    syncParts: (f) => this_parts(f),
     onLethal: (f) => { if (f.phase < 2) { f.hp = Math.max(1, f.hp); return true; } return false; },
     update: (f, g, dt) => {
       f.y = TD.lerp(f.y, 232, 1 - Math.exp(-dt * 1.7));

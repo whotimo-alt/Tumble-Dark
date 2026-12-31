@@ -10,7 +10,7 @@ window.TD = {};
     bgTop: '#0f2531', bgBottom: '#1a3d4a', star: '#47707c', weave: 'rgba(255,255,255,.022)',
     ink: '#0b1a22', label: '#f4ecd8', labelInk: '#22313a',
     danger: '#ff3f34', warn: '#ffb01f', pickup: '#5ff0ad',
-    players: ['#74dcff', '#cdb0ff'],
+    players: ['#74dcff', '#cdb0ff', '#f1f6f8', '#7f9fff'],
     knit: '#a4567c', metal: '#8d9bb0', fluff: '#cbbba2', cream: '#f0e2c6',
   };
 
