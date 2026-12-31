@@ -80,7 +80,7 @@
       if (!TD.save.cleared) { TD.save.cleared = true; note = 'Unlocked: Delicates and Hot wash.'; }
       if (g.score > (TD.save.best[g.modeKey] || 0)) { TD.save.best[g.modeKey] = g.score; note += ' New best score.'; }
       TD.persist();
-    } else note = 'Retry keeps your build. Only the score starts over.';
+    } else note = 'Retry keeps your weapon. Only the score starts over.';
     const step = g.stage.steps[Math.min(g.step, g.stage.steps.length - 1)];
     $('end-title').textContent = win ? 'Load complete' : 'Hung out to dry';
     $('end-sub').textContent = win ? 'The flock has given back the laundry. Most of it.' : `The chickens kept everything. You reached “${step.name}”.`;
@@ -88,7 +88,7 @@
     $('end-note').textContent = note.trim();
     net.inRun = false;
     $('retry').hidden = net.role === 'guest'; $('end-menu').textContent = net.role ? 'Leave room' : 'Main menu';
-    if (net.role === 'guest') $('end-note').textContent = `${note.replace('Retry keeps your build. Only the score starts over.', '').trim()} Waiting for the host to go again.`.trim();
+    if (net.role === 'guest') $('end-note').textContent = `${note.replace('Retry keeps your weapon. Only the score starts over.', '').trim()} Waiting for the host to go again.`.trim();
     $('retry').textContent = win ? 'Play again' : 'Retry this wave';
     show('end');
   };

@@ -81,8 +81,6 @@
       c.fillStyle = 'rgba(150,225,255,.8)';
       for (let i = 0; i < 3; i++) { const k = (f.t * 1.3 + i / 3) % 1; c.beginPath(); c.arc((i - 1) * f.r * 0.7, f.r * (0.3 + k), 3 * (1 - k) + 1, 0, TAU); c.fill(); }
     }
-    if (f.stiff > 0) { c.fillStyle = 'rgba(222,246,255,.62)'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; c.lineTo(Math.cos(a) * f.r * 1.2, Math.sin(a) * f.r * 1.2); } c.closePath(); c.fill(); c.stroke(); }
-    if (f.rod > 0) { c.fillStyle = '#fff'; c.fillRect(-1.5, -f.r - 14, 3, 26); }
   };
 
   S.player = (c, p, t) => {
@@ -118,13 +116,17 @@
   S.bullet = (c, b) => { const d = b.r * 2.9; c.drawImage(bullet, b.x - d / 2, b.y - d / 2, d, d); };
 
   S.pickup = (c, k) => {
+    if (k.kind === 'weapon') return TD.drawParcel(c, k);
     const bob = Math.sin(k.t * 4) * 2.5;
     c.save(); c.translate(k.x, k.y + bob);
-    c.fillStyle = C.ink; c.beginPath(); c.arc(0, 0, k.kind === 'button' ? 20 : 13, 0, TAU); c.fill();
+    c.fillStyle = C.ink; c.beginPath(); c.arc(0, 0, k.kind === 'thread' ? 13 : 20, 0, TAU); c.fill();
     c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.fillStyle = C.pickup;
     if (k.kind === 'button') {
       c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.fill(); c.fillStyle = C.ink;
       for (const [x, y] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) { c.beginPath(); c.arc(x, y, 2.3, 0, TAU); c.fill(); }
+    } else if (k.kind === 'power') {
+      c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.fill(); c.fillStyle = C.ink;
+      c.beginPath(); c.moveTo(0, -10); c.lineTo(9, 1); c.lineTo(3.5, 1); c.lineTo(3.5, 9); c.lineTo(-3.5, 9); c.lineTo(-3.5, 1); c.lineTo(-9, 1); c.fill();
     } else { c.fillRect(-6, -8, 12, 3); c.fillRect(-6, 5, 12, 3); c.fillRect(-4, -4, 8, 2.4); c.fillRect(-4, -1, 8, 2.4); c.fillRect(-4, 2, 8, 2.4); }
     c.restore();
   };

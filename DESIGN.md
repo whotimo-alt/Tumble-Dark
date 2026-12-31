@@ -37,11 +37,11 @@ hitbox is a visible white dot, much smaller than the ship.
 
 1. **Fight a wave** (25 to 45 s): read the combination, take position, clear it.
 2. **Collect thread**: fills the Rinse meter (screen-clearing panic button).
-3. **Fitting**: three care labels hang in the arena; hover on one to sew it on. No menu, no pause.
+3. **Catch a parcel**: chickens drop random weapons and power-ups mid-fight. No menu, no pause.
 4. **Adapt**: the next waves lean on different materials.
 5. **Mini-boss, more waves, boss**, results, unlocks.
 
-The prototype stage takes roughly 4 to 7 minutes. Upgrades belong to the run; unlocks belong to you.
+The prototype stage takes roughly 4 to 7 minutes. Weapons belong to the run; unlocks belong to you.
 
 ## Controls
 
@@ -57,28 +57,23 @@ Guns fire by themselves. That keeps two players on one keyboard inside key-rollo
 and leaves the player three decisions: where to be, when to dash, when to rinse.
 P or Esc pauses, M mutes.
 
-## Upgrades
+## Weapons
 
-**Threads** (weapon paths, three levels each). Every thread has a job and a favourite material.
+Every run starts with the Peg Gun and nothing else. Killed chickens drop weapon parcels at random,
+one every 7 to 13 kills, and power-ups every 13 to 19. A new weapon keeps your power level; catching
+the one you already hold adds a level (6 at most). Parcels fall straight and never fly to you, so
+leaving one alone is a real choice.
 
-| Thread | Feel | Best against |
+| Weapon | What it does | Extra damage to |
 | --- | --- | --- |
-| Static | Instant arcs that chain between targets | Metal |
-| Suds | Slow bubbles that burst, soak and slow | Knit |
-| Starch | Long needles that pierce everything in line | Fluff |
-
-**Blends** unlock when you own both parents:
-
-- *Live Wash* (Static + Suds): bursting bubbles throw arcs.
-- *Stiff Rinse* (Suds + Starch): needles freeze soaked targets; frozen ones shatter into shards.
-- *Lightning Rod* (Static + Starch): needles stay in the target and keep zapping its neighbours.
-
-**Trims** (support): Quick Spool, Spare Button, Fabric Softener, Lint Trap.
-
-A stage offers six fittings. That is enough for a blend and one thread at full level, or a
-wide, flexible build, never everything. Each fitting also firms up the base gun by 10%, so a
-support-heavy build stays viable.
-
+| Peg Gun | Steady bolts straight ahead | |
+| Static Arc | Lightning that jumps between chickens | Metal |
+| Suds Blaster | Bursting bubbles that also slow | Knit |
+| Starch Needles | Pierce everything in a line | Fluff |
+| Steam Beam | A constant beam straight up | Metal |
+| Button Scatter | A wide blast at short range | Knit |
+| Stray Socks | Home in on the nearest chicken | |
+| Softener Wave | A ripple that widens and pierces | Fluff |
 ## Enemies
 
 | Chicken | Material | Pattern | How to beat it |
@@ -112,14 +107,13 @@ Reward is a repair button, thread and score. Failing costs nothing.
 ## Co-op
 
 - One shared screen, no scrolling, no camera tug-of-war.
-- Each player has their own half for fittings, their own three offers and their own HUD corner.
-- Threads (pickups) are credited to both players. No stealing.
+- Each player has their own HUD corner. Weapon parcels go to whoever catches them.
+- Thread and power-ups count for everyone. No stealing.
 - A downed player becomes a tangle; hover beside them to unpick them. The next wave also
   brings them back.
 - Each extra player adds about 25% more chickens, 35% more health on each and 80% more boss
   health. Bullets on screen are capped, so the fight gets harder but stays readable.
-- Online rooms hold up to four. Each player picks from their own three labels on their own screen;
-  after 25 seconds a label is picked for them, so nobody is left waiting.
+- Online rooms hold up to four. More players make drops come sooner.
 
 ## Replay without grind
 
@@ -128,12 +122,11 @@ Reward is a repair button, thread and score. Failing costs nothing.
 - Challenge modes in the prototype: **Delicates** (one button of hull) and **Hot Wash**
   (faster, angrier). Both open on the first stage clear.
 - Planned ships: *Thimble* (short dash, reflects), *Bobbin* (tethered drone). Unlocks: beat
-  Old Zip unhurt; finish a load with a blend.
-- Losing offers a retry from the same wave with the same build; only the score resets.
+  Old Zip unhurt; finish a load without changing weapon.
+- Losing offers a retry from the same wave with the same weapon; only the score resets.
 
 ## Prototype scope
 
-In: Peg, six chickens, Old Zip, the Grand Tumbler, one nine-wave load, three threads, three
-blends, four trims, two hazards, two objectives, co-op, two challenge modes.
+In: Peg, six chickens, Old Zip, the Grand Tumbler, one nine-wave load, eight weapons, two hazards, two objectives, co-op, two challenge modes.
 Added since: online rooms for up to four, iPhone full screen.
 Out: more ships, more loads, key remapping.

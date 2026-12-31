@@ -75,7 +75,7 @@
   const CYCLES = ['Wash', 'Rinse', 'Spin'];
   const DOOR_Y = 34, DOOR_R = 72;
   TD.FOES.tumbler = {
-    name: 'The Grand Tumbler', hp: 2100, r: 150, mat: null, boss: true, score: 20000, thread: 20, bits: '#efe4d2',
+    name: 'The Grand Tumbler', hp: 1750, r: 150, mat: null, boss: true, score: 20000, thread: 20, bits: '#efe4d2',
     init: (f) => { f.x = 640; f.y = -260; f.phase = 0; f.pt = -2.4; f.door = 0; f.shield = true; f.a = 0; f.n = 0; f.fan = 0; f.safe = 3; f.parts = []; },
     syncParts: (f) => this_parts(f),
     onLethal: (f) => { if (f.phase < 2) { f.hp = Math.max(1, f.hp); return true; } return false; },

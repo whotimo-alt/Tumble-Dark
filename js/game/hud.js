@@ -19,13 +19,11 @@
     c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(bx, top + 32, w, 4); c.fillStyle = dr >= 1 ? '#fff' : 'rgba(255,255,255,.5)'; c.fillRect(right ? bx + w * (1 - dr) : bx, top + 32, w * dr, 4);
     c.font = font(600, 15); c.textAlign = right ? 'right' : 'left'; c.fillStyle = '#d9e8ea';
     c.fillText(full ? (g.coop ? (p.i ? 'Rinse: Enter' : 'Rinse: E') : 'Rinse: E or click') : 'Rinse', x0 + dir * (w + 9), top + 28);
-    // Build
-    let bxi = x0 + dir * 300;
-    for (const id in p.up) if (p.up[id]) {
-      TD.upgradeIcon(c, id, bxi, top + 6, 0.72, '#fff');
-      if (TD.UPGRADES[id].max > 1) for (let k = 0; k < p.up[id]; k++) { c.fillStyle = col; c.beginPath(); c.arc(bxi + (k - (p.up[id] - 1) / 2) * 8, top + 27, 2.8, 0, TAU); c.fill(); }
-      bxi += dir * 35;
-    }
+    // Weapon in hand and its power
+    const wx = x0 + dir * 312;
+    TD.weaponIcon(c, p.weapon, wx, top + 9, 0.95, '#fff');
+    c.font = font(700, 18); c.fillStyle = '#fff'; c.fillText(TD.WEAPONS[p.weapon].name, wx + dir * 24, top + 7);
+    for (let i = 0; i < TD.MAX_LEVEL; i++) { c.fillStyle = i < p.level ? col : 'rgba(255,255,255,.16)'; c.fillRect(right ? wx - 24 - i * 17 - 14 : wx + 24 + i * 17, top + 15, 14, 7); }
   };
 
   // Online friends, small, along the right of the strip.
@@ -35,6 +33,7 @@
       c.textAlign = 'left'; c.font = font(700, 17); c.fillStyle = col; c.globalAlpha = p.gone ? 0.4 : 1; c.fillText(`P${p.i + 1}`, x, y + 5);
       if (p.gone || p.down) { c.font = font(600, 15); c.fillStyle = '#fff'; c.fillText(p.gone ? 'Left' : 'Tangled', x + 30, y + 5); c.globalAlpha = 1; return; }
       for (let i = 0; i < p.maxHull; i++) { c.fillStyle = i < p.hull ? col : 'rgba(255,255,255,.15)'; c.beginPath(); c.arc(x + 36 + i * 17, y, 6, 0, TAU); c.fill(); }
+      TD.weaponIcon(c, p.weapon, x + 122, y + 1, 0.6, '#fff');
       c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x, y + 17, 130, 5); c.fillStyle = p.rinse >= 100 ? '#fff' : col; c.fillRect(x, y + 17, 1.3 * Math.min(100, p.rinse), 5);
     });
   };
@@ -52,8 +51,8 @@
     if (!step) return;
 
     // Stage progress: one stitch per wave.
-    const waves = g.stage.steps.filter((s) => s.type === 'wave'), at = g.stage.steps.slice(0, g.step + 1).filter((s) => s.type === 'wave').length;
-    waves.forEach((w, i) => { c.fillStyle = i < at - (step.type === 'wave' ? 1 : 0) ? '#fff' : i === at - 1 && step.type === 'wave' ? C.pickup : 'rgba(255,255,255,.25)'; c.beginPath(); c.roundRect(TD.W / 2 - waves.length * 13 + i * 26 + 3, 12, w.boss ? 20 : 20, w.boss ? 9 : 4, 2); c.fill(); });
+    const waves = g.stage.steps;
+    waves.forEach((w, i) => { c.fillStyle = i < g.step ? '#fff' : i === g.step ? C.pickup : 'rgba(255,255,255,.25)'; c.beginPath(); c.roundRect(TD.W / 2 - waves.length * 13 + i * 26 + 3, 12, w.boss ? 20 : 20, w.boss ? 9 : 4, 2); c.fill(); });
 
     // Boss bar, one block per phase.
     const boss = g.foes.find((f) => f.def.boss);
@@ -68,7 +67,7 @@
       c.strokeStyle = C.pickup; c.lineWidth = 2; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(s, 640, 49);
     }
 
-    if (step.type === 'wave' && g.banner > 0) {
+    if (g.banner > 0) {
       const k = Math.min(1, g.banner * 2, (2.4 - g.banner) * 5);
       c.globalAlpha = k; c.textAlign = 'center'; c.lineJoin = 'round';
       c.font = font(400, 46, TD.FONT_BIG); c.strokeStyle = C.ink; c.lineWidth = 10; c.strokeText(step.name, 640, 380); c.fillStyle = C.label; c.fillText(step.name, 640, 380);
@@ -76,8 +75,9 @@
     }
     if (g.waveOver && !step.boss) { c.textAlign = 'center'; c.font = font(700, 26); c.fillStyle = '#fff'; c.fillText('Wave clear', 640, 380); }
 
-    // Controls reminder during the first fitting only.
-    if (g.step === 0) {
+    // Controls reminder at the very start only.
+    if (g.step === 0 && g.t < 9) {
+      c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = font(700, 22); c.fillText('Catch the parcels chickens drop to change your weapon.', 640, 470);
       c.textAlign = 'center'; c.fillStyle = '#d9e8ea'; c.font = font(600, 20);
       const touch = matchMedia('(pointer: coarse)').matches;
       if (g.coop) { c.fillText('WASD, dash Space, rinse E', 320, 510); c.fillText('Arrows, dash right Shift, rinse Enter', 960, 510); }

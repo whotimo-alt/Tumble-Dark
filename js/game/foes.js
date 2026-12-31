@@ -6,7 +6,7 @@
 
   TD.spawn = (g, type, props = {}) => {
     const def = FOES[type];
-    const f = { type, def, x: 640, y: -60, r: def.r, t: 0, flash: 0, soak: 0, stiff: 0, rod: 0, ph: TD.rand(TAU), ...props };
+    const f = { type, def, x: 640, y: -60, r: def.r, t: 0, flash: 0, soak: 0, ph: TD.rand(TAU), ...props };
     f.id = g.ids = (g.ids || 0) + 1;
     f.hp = f.maxHp = def.hp * (1 + (TD.crew(g) - 1) * (def.boss ? 0.8 : 0.35));
     if (def.init) def.init(f, g);
@@ -43,7 +43,6 @@
     for (const f of g.foes) {
       if (f.dead) continue;
       f.flash -= dt; f.soak -= dt;
-      if (f.stiff > 0) { f.stiff -= dt; continue; }
       const k = dt * (f.soak > 0 && !f.def.boss ? 0.6 : 1) * (f.def.boss ? 1 + (g.mode.haste - 1) * 0.4 : g.mode.haste);
       f.t += k;
       f.def.update(f, g, k);
@@ -70,7 +69,7 @@
   TD.drawFoes = (c, g) => {
     for (const f of g.foes) {
       c.save(); c.translate(f.x, f.y);
-      if (f.stiff <= 0 && !f.def.boss) c.rotate(Math.sin(f.t * 5 + f.ph) * 0.06);
+      if (!f.def.boss) c.rotate(Math.sin(f.t * 5 + f.ph) * 0.06);
       f.def.draw(c, f, g); if (!f.def.boss) S.flash(c, f); S.status(c, f); c.restore();
     }
   };

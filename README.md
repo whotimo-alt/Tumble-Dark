@@ -38,12 +38,13 @@ more health on each and 80% more boss health. Bullets on screen are capped.
 
 | Path | What it holds |
 | --- | --- |
-| `DESIGN.md` | Setting, visual rules, upgrade and enemy design |
-| `js/data/stage1.js` | The stage: waves and fittings as timed events |
-| `js/data/upgrades.js` | Upgrade catalogue and which three are offered |
+| `DESIGN.md` | Setting, visual rules, weapon and enemy design |
+| `js/data/stage1.js` | The stage: waves as timed events |
+| `js/data/weapons.js` | Weapon levels, damage and drop rates |
 | `js/data/modes.js` | Ships and challenge modes |
 | `js/game/foes.js`, `bosses.js` | Every chicken: stats, behaviour, drawing |
-| `js/game/weapons.js` | Guns, blends and damage rules |
+| `js/game/weapons.js` | How each gun fires, damage rules |
+| `js/game/drops.js` | Parcels, power-ups and weapon icons |
 | `js/game/events.js` | Hazards, danger zones, side objectives |
 | `js/game/world.js` | Stage director, update order, draw order |
 | `js/net/net.js` | Online rooms and syncing |
@@ -54,8 +55,9 @@ more health on each and 80% more boss health. Bullets on screen are capped.
 
 - **Every release**: raise the `?v=` number on all files in `index.html`, so phones load the new files instead of saved old ones.
 - **New enemy**: add an entry to `TD.FOES` with `hp`, `r`, `mat`, `update` and `draw`, then use its key in a stage. List any extra fields its drawing needs under `EXTRA` in `js/net/net.js`.
+- **New weapon**: add it to `TD.WEAPONS`, to `GUNS` in `js/game/weapons.js` and to the icons in `js/game/drops.js`.
 - **New stage**: add an object to `TD.STAGES`. The game currently always loads the first one.
 - **New challenge mode**: add an entry to `TD.MODES`; it appears in the menu.
 - **New side objective or hazard**: add to `TD.OBJECTIVES` or `TD.HAZARDS`.
 
-Jump to a stage step while testing over http: `?step=7&god=1` (add `&coop=1` for two players).
+Jump to a stage step while testing over http: `?step=4&god=1` (add `&coop=1` for two players).

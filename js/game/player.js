@@ -1,4 +1,4 @@
-// The ship: movement, dash, hull, rinse, co-op tangle and rescue. Also pickups.
+// The ship: movement, dash, hull, rinse, co-op tangle and rescue.
 (() => {
   const C = TD.COL;
   const HIT_R = 6;
@@ -8,7 +8,7 @@
     const hull = g.mode.hull || ship.hull;
     return {
       i, ship, x: g.coop ? (i ? 960 : 320) : TD.W * (i + 1) / (g.n + 1), y: 570, vx: 0, vy: 0, lean: 0,
-      hull, maxHull: hull, inv: 1.5, dashT: 0, dashCd: 0, rinse: 0, up: TD.newUp(), cd: {}, down: false, rescue: 0, fits: 0,
+      hull, maxHull: hull, inv: 1.5, dashT: 0, dashCd: 0, rinse: 0, weapon: 'peg', level: 1, cd: 0, down: false, rescue: 0,
     };
   };
   TD.alive = (g) => g.players.filter((p) => !p.down);
@@ -18,7 +18,7 @@
     for (const p of g.players) if (!p.down && TD.dist(p, f) < bd) { bd = TD.dist(p, f); best = p; }
     return best || { x: TD.W / 2, y: 570 };
   };
-  const dashCooldown = (p) => p.ship.dash * [1, 0.72, 0.52][p.up.softener];
+  const dashCooldown = (p) => p.ship.dash;
   TD.dashReady = (p) => 1 - TD.clamp(p.dashCd / dashCooldown(p), 0, 1);
 
   // force: an online friend already judged this hit on their own screen.
@@ -59,8 +59,7 @@
       if (p.rescue >= 1.6) TD.revive(g, p, 2);
       return;
     }
-    if (p.remote) { if (p.dashT > 0) wipe(g, p); }                       // online friends move on their own device
-    else TD.movePlayer(g, p, it, dt);
+    if (!p.remote) TD.movePlayer(g, p, it, dt);                        // online friends move on their own device
 
     if (it.rinse && p.rinse >= 100) {
       p.rinse = 0; p.inv = Math.max(p.inv, 0.8);
@@ -75,9 +74,6 @@
       if (h.f && !h.f.def.boss) TD.hurtFoe(g, h.f, 6, { by: p.i });
     }
   };
-  // Fabric Softener: a dash clears bullets around the ship.
-  const wipe = (g, p) => { if (p.up.softener) for (const b of g.bullets) if (!b.dead && TD.dist(b, p) < 72) { b.dead = true; TD.addScore(g, 10); } };
-
   TD.movePlayer = (g, p, it, dt) => {
     let mx = it.mx, my = it.my;
     const len = Math.hypot(mx, my);
@@ -98,7 +94,6 @@
       p.dashT -= dt; p.x += p.dx * 1150 * dt; p.y += p.dy * 1150 * dt;
       if (p.dashT <= 0) p.inv = Math.max(p.inv, 0.12);
       TD.fx.burst(g, p.x, p.y, C.players[p.i], 1, 40, 6);
-      wipe(g, p);
     } else {
       const k = 1 - Math.exp(-dt * 18);
       p.vx += (mx * p.ship.speed - p.vx) * k; p.vy += (my * p.ship.speed - p.vy) * k;
@@ -109,39 +104,5 @@
     }
     p.x = TD.clamp(p.x, 26, TD.W - 26); p.y = TD.clamp(p.y, 70, TD.FLOOR - 28);
     p.lean = TD.lerp(p.lean, TD.clamp((p.x - ox) / dt / 440, -1, 1), 0.2);
-  };
-
-  // ---- Pickups ------------------------------------------------------------
-  TD.drop = (g, kind, x, y) => {
-    g.pickups.push({ kind, x: TD.clamp(x, 40, TD.W - 40), y, vx: TD.rand(-70, 70), vy: TD.rand(-130, -40), t: TD.rand(6) });
-  };
-  TD.updatePickups = (g, dt) => {
-    for (const k of g.pickups) {
-      k.t += dt;
-      k.vx *= 1 - 1.5 * dt; k.vy = Math.min(105, k.vy + 170 * dt);
-      for (const p of g.players) {
-        if (p.down) continue;
-        const d = TD.dist(k, p), reach = (p.up.trap ? 330 : 135) * (g.firing ? 1 : 9);
-        if (d < reach) { const a = TD.angle(k, p); k.x += Math.cos(a) * 460 * dt; k.y += Math.sin(a) * 460 * dt; }
-        if (d < 30) {
-          k.dead = true;
-          if (g.net === 'guest') break;                                 // the host hands out the reward
-          if (k.kind === 'button') {
-            if (p.hull < p.maxHull) p.hull++; else TD.addScore(g, 300);
-            TD.sfx('heal'); TD.fx.ring(g, p.x, p.y, 60, C.pickup, 0.3);
-          } else {
-            TD.sfx('pick'); TD.addScore(g, 20);
-            for (const q of g.players) {                       // shared: no stealing
-              const was = q.rinse; q.rinse = Math.min(100, q.rinse + (q.up.trap ? 8 : 5));
-              if (was < 100 && q.rinse >= 100) { TD.sfx('ready'); TD.fx.text(g, q.x, q.y - 44, 'Rinse ready', C.players[q.i], 20); }
-            }
-          }
-          break;
-        }
-      }
-      k.x += k.vx * dt; k.y += k.vy * dt;
-      if (k.y > TD.FLOOR + 20) k.dead = true;
-    }
-    TD.sweep(g.pickups);
   };
 })();

@@ -144,7 +144,7 @@
   TD.sfx = (name) => { if (N.role === 'host' && N.inRun) sounds.add(name); realSfx(name); };
 
   const r1 = (v) => Math.round((v || 0) * 10) / 10, r2 = (v) => Math.round((v || 0) * 100) / 100, bit = (v) => (v ? 1 : 0);
-  const TYPES = Object.keys(TD.FOES), UPS = Object.keys(TD.UPGRADES), OVER = [null, 'win', 'lose'];
+  const TYPES = Object.keys(TD.FOES), GUNS = Object.keys(TD.WEAPONS), LOOT = ['thread', 'button', 'power'], OVER = [null, 'win', 'lose'];
   // What each chicken's drawing needs beyond the basics. Add a line here for a new enemy.
   const EXTRA = {
     sock: ['special', 'open', 'spat'], mitten: ['st'], snap: ['cd', 'spin'], iron: ['st'], lint: ['bit'], pillow: ['cd'],
@@ -166,32 +166,31 @@
     for (const [o, id] of known) if (!now.has(o)) { del.push(id); known.delete(o); }
     return add.length || del.length ? [add, del] : 0;
   };
-  const KINDS = ['peg', 'bubble', 'lance', 'shard'];
+  const KINDS = ['peg', 'bubble', 'lance', 'button', 'sock', 'wave'];
   const OBJ = () => Object.keys(TD.OBJECTIVES);
 
   N.hostSend = (g) => {
     if (++ticks % 3 || !conns.length) return;
-    const o = g.objective, F = g.fitting, w = g.wind;
+    const o = g.objective, w = g.wind;
     const m = {
       k: 's',
       w: [r2(g.t), g.step, g.score, g.bundle, r2(g.banner), bit(g.waveOver), OVER.indexOf(g.over), bit(g.firing), g.kills, g.hits, g.sides],
-      p: g.players.map((p) => [r1(p.x), r1(p.y), r2(p.lean), p.hull, p.maxHull, r2(p.inv), r2(p.dashT), r2(p.dashCd), p.rinse, bit(p.down), r2(p.rescue), bit(p.gone), ...UPS.map((u) => p.up[u])]),
+      p: g.players.map((p) => [r1(p.x), r1(p.y), r2(p.lean), p.hull, p.maxHull, r2(p.inv), r2(p.dashT), r2(p.dashCd), p.rinse, bit(p.down), r2(p.rescue), bit(p.gone), GUNS.indexOf(p.weapon), p.level]),
       f: g.foes.filter((f) => !f.dead).map((f) => {
-        const a = [f.id, TYPES.indexOf(f.type), r1(f.x), r1(f.y), r1(f.r), r2(f.t), bit(f.flash > 0), bit(f.soak > 0), bit(f.stiff > 0), bit(f.rod > 0)];
+        const a = [f.id, TYPES.indexOf(f.type), r1(f.x), r1(f.y), r1(f.r), r2(f.t), bit(f.flash > 0), bit(f.soak > 0)];
         for (const k of EXTRA[f.type]) { const v = f[k]; a.push(typeof v === 'number' ? r2(v) : typeof v === 'string' ? v : bit(v)); }
         if (f.trail) a.push(f.trail.filter((_, i) => i % TRAIL_STEP === 0).flatMap((q) => [Math.round(q.x), Math.round(q.y)]));
         return a;
       }),
       b: delta('b', g.bullets, (b) => [r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.r]),
-      s: delta('s', g.shots, (s) => [KINDS.indexOf(s.kind), r1(s.x), r1(s.y), r1(s.vx), r1(s.vy), s.r, s.by, r2(s.life)]),
-      u: delta('u', g.pickups, (u) => [bit(u.kind === 'button'), r1(u.x), r1(u.y), r1(u.vx), r1(u.vy)]),
+      s: delta('s', g.shots, (s) => [KINDS.indexOf(s.kind), r1(s.x), r1(s.y), r1(s.vx), r1(s.vy), s.r, s.by, r2(s.life), r1(s.w)]),
+      u: delta('u', g.pickups, (u) => [u.weapon ? 3 + GUNS.indexOf(u.weapon) : LOOT.indexOf(u.kind), r1(u.x), r1(u.y), r1(u.vx), r1(u.vy)]),
       z: g.zones.map((z) => [r1(z.x), r1(z.y), r1(z.w), r1(z.h), r2(z.t), r2(z.warn), z.hot, bit(z.live), z.kind || '', z.side || 0]),
       h: g.sheets.map((s) => [r1(s.x), s.y, s.w, s.h, r1(s.v), r2(s.hit), s.ph, s.col]),
       d: w ? [w.dir, r2(w.t), w.dur] : 0,
       l: g.pull ? [r1(g.pull.x), r1(g.pull.y), g.pull.force] : 0,
       r: g.rinses.map((q) => [r1(q.x), r1(q.y), r1(q.r), q.by]),
       o: o ? [OBJ().indexOf(o.key), r1(o.x), r1(o.y), o.hp || 0, r2(o.flash), r2(o.left), bit(o.first)] : 0,
-      g: F ? [r2(F.t), r2(F.end), F.sets.map((s) => [s.p.i, s.picked, r2(s.hold), s.on, s.opts.map((q) => UPS.indexOf(q.id))])] : 0,
       e: events, a: [...sounds],
     };
     events = []; sounds.clear();
@@ -210,10 +209,10 @@
 
     m.p.forEach((a, i) => {
       const p = g.players[i]; if (!p) return;
-      const [x, y, lean, hull, maxHull, inv, dashT, dashCd, rinse, down, rescue, gone, ...up] = a.map(n0);
+      const [x, y, lean, hull, maxHull, inv, dashT, dashCd, rinse, down, rescue, gone, gun, level] = a.map(n0);
       const mine = i === g.me, was = p.down;
       Object.assign(p, { hull, maxHull, down: !!down, rescue, gone: !!gone, hx: x, hy: y });
-      UPS.forEach((u, k) => { p.up[u] = up[k] | 0; });
+      p.weapon = GUNS[gun] || 'peg'; p.level = TD.clamp(level | 0, 1, TD.MAX_LEVEL);
       if (!mine || seq.rinseWait === undefined || performance.now() > seq.rinseWait) p.rinse = rinse;
       if (mine) {
         if (!p.placed || p.down) { p.x = x; p.y = y; p.placed = true; }
@@ -223,16 +222,16 @@
 
     const old = new Map(g.foes.map((f) => [f.id, f]));
     g.foes = m.f.map((a) => {
-      const type = TYPES[a[1]], def = TD.FOES[type], [, , x, y, r, ft, flash, soak, stiff, rod] = a;
+      const type = TYPES[a[1]], def = TD.FOES[type], [, , x, y, r, ft, flash, soak] = a;
       let f = old.get(a[0]);
       const jump = !f || Math.hypot(x - f.tx, y - f.ty) > 260;
       if (!f) f = { id: a[0], type, def, ph: a[0], x, y, parts: null };
       f.nvx = jump ? 0 : (x - f.tx) / gap; f.nvy = jump ? 0 : (y - f.ty) / gap;
       if (jump) { f.x = x; f.y = y; }
-      Object.assign(f, { tx: x, ty: y, r, t: ft, flash: flash ? 0.07 : 0, soak: soak ? 1 : 0, stiff: stiff ? 1 : 0, rod: rod ? 1 : 0 });
-      EXTRA[type].forEach((k, i) => { f[k] = a[10 + i]; });
+      Object.assign(f, { tx: x, ty: y, r, t: ft, flash: flash ? 0.07 : 0, soak: soak ? 1 : 0 });
+      EXTRA[type].forEach((k, i) => { f[k] = a[8 + i]; });
       if (type === 'zip') {
-        const s = a[10 + EXTRA.zip.length], full = [];
+        const s = a[8 + EXTRA.zip.length], full = [];
         for (let i = 0; i < s.length / 2 - 1; i++) for (let k = 0; k < TRAIL_STEP; k++) full.push({ x: TD.lerp(s[i * 2], s[i * 2 + 2], k / TRAIL_STEP), y: TD.lerp(s[i * 2 + 1], s[i * 2 + 3], k / TRAIL_STEP) });
         full.push({ x: s[s.length - 2], y: s[s.length - 1] });
         f.goal = full; if (!f.trail || jump) f.trail = full.map((q) => ({ ...q }));
@@ -247,11 +246,11 @@
       return list.filter((o) => !del.has(o.id)).concat(d[0].map((a) => ({ id: a[0], ...make(a) })));
     };
     g.bullets = patch(g.bullets, m.b, ([, x, y, vx, vy, r]) => ({ x, y, vx, vy, r }));
-    g.pickups = patch(g.pickups, m.u, ([, button, x, y, vx, vy]) => ({ kind: button ? 'button' : 'thread', x, y, vx, vy, t: 0 }));
+    g.pickups = patch(g.pickups, m.u, ([, kind, x, y, vx, vy]) => ({ kind: LOOT[kind] || 'weapon', weapon: kind > 2 ? GUNS[kind - 3] || 'static' : undefined, x, y, vx, vy, t: 0 }));
     const me = g.players[g.me];
-    g.shots = patch(g.shots, m.s, ([, kind, x, y, vx, vy, r, by, life]) => {
-      const own = by === g.me && KINDS[kind] !== 'shard';             // draw own shots leaving the ship where it is now
-      return { kind: KINDS[kind], x: own ? x + me.x - me.hx : x, y: own ? y + me.y - me.hy : y, vx, vy, r, by: TD.clamp(by | 0, 0, MAX - 1), life, ph: 0 };
+    g.shots = patch(g.shots, m.s, ([, kind, x, y, vx, vy, r, by, life, w]) => {
+      const own = by === g.me;             // draw own shots leaving the ship where it is now
+      return { kind: KINDS[kind], x: own ? x + me.x - me.hx : x, y: own ? y + me.y - me.hy : y, vx, vy, r, by: TD.clamp(by | 0, 0, MAX - 1), life, w, ph: 0 };
     });
     g.zones = m.z.map(([x, y, w, h, zt, warn, hot, live, kind, side]) => ({ x, y, w, h, t: zt, warn, hot, live: !!live, kind, side }));
     g.sheets = m.h.map(([x, y, w, h, v, hit, ph, col]) => ({ x, y, w, h, v, hit, ph, col }));
@@ -260,7 +259,6 @@
     g.rinses = m.r.map(([x, y, r, by]) => ({ x, y, r, by: TD.clamp(by | 0, 0, MAX - 1) }));
     const key = m.o && OBJ()[m.o[0]];
     g.objective = key ? { key, def: TD.OBJECTIVES[key], x: m.o[1], y: m.o[2], hp: m.o[3], flash: m.o[4], left: n0(m.o[5]), first: m.o[6] } : null;
-    g.fitting = m.g ? { t: m.g[0], end: m.g[1], sets: m.g[2].filter((s) => g.players[s[0]]).map(([i, picked, hold, on, opts]) => ({ p: g.players[i], picked, hold, on, opts: TD.labelSpots(g, i, opts.map((q) => UPS[q])) })) } : null;
     for (const [name, ...a] of m.e) if (['burst', 'ring', 'arc', 'text', 'shake'].includes(name)) TD.fx[name](g, ...a);
     for (const s of m.a) if (typeof s === 'string') TD.sfx(s);
   };
@@ -274,11 +272,10 @@
       if (f.goal) f.trail.forEach((q, i) => { q.x = TD.lerp(q.x, f.goal[i].x, 0.35); q.y = TD.lerp(q.y, f.goal[i].y, 0.35); });
       if (f.def.syncParts) f.def.syncParts(f);
     }
-    for (const s of g.shots) { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; if (s.kind === 'bubble') s.vy *= 1 - 1.5 * dt; if (s.life <= 0 || s.y < -50) s.dead = true; }
+    for (const s of g.shots) { TD.moveShot(g, s, dt); if (s.life <= 0 || s.y < -50) s.dead = true; }
     TD.sweep(g.shots);
     for (const w of g.rinses) w.r += 1500 * dt;
     if (g.objective && g.objective.key === 'basket') g.objective.x += 78 * dt;
-    if (g.fitting) g.fitting.t += dt;
 
     for (const p of g.players) {
       if (p.i !== g.me) { if (p.hx !== undefined) { p.x = TD.lerp(p.x, p.hx, 0.3); p.y = TD.lerp(p.y, p.hy, 0.3); } p.inv = Math.max(0, p.inv - dt); continue; }
